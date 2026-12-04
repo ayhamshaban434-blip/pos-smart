@@ -3919,6 +3919,30 @@
 
             <button type="button" id="btn-post-prt-tx" class="btn-primary" style="width:100%;" onclick="submitPartnerTransaction()">✅ ترحيل قيد حركة الشريك</button>
           </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>📜 سجل حركات الشركاء (السحب • الإيداع • رأس المال)</span>
+              <span class="text-xs text-muted">محمي بالإلغاء العكسي فقط</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>القيد</th>
+                    <th>التاريخ</th>
+                    <th>البيان</th>
+                    <th>المبلغ ($)</th>
+                    <th>الحالة</th>
+                    <th>إجراء</th>
+                  </tr>
+                </thead>
+                <tbody id="prt-txs-history-body">
+                  <tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد حركات مسجّلة بعد</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
 
         <!-- TAB 3: Profit / Loss / Opening Capital Distribution + Audit History -->
@@ -5805,6 +5829,7 @@
         transfer_send: '<span class="badge badge-danger">تحويل صادر</span>',
         transfer_receive: '<span class="badge badge-success">تحويل وارد</span>',
         opening: '<span class="badge badge-warning">افتتاحي</span>',
+        partner_tx: '<span class="badge badge-warning">حركة شريك</span>',
         reversal: '<span class="badge badge-gray">قيد عكسي</span>'
       };
 
@@ -7722,7 +7747,7 @@
             <td class="num font-bold">${fmt(p.share_pct, 2)}%</td>
             <td class="num font-bold">$${fmt(p.capital_usd, 2)} <div class="text-xs text-muted">[${p.capital_code}]</div></td>
             <td class="num font-bold" style="color:${curColor};">$${fmt(Math.abs(curUsd), 2)} <div class="text-xs text-muted">[${p.current_code}] ${curLbl}</div></td>
-            <td class="num font-bold" style="color:var(--primary-dark);">$${fmt(p.total_equity_usd, 2)}</td>
+            <td class="num font-bold" style="color:${Number(p.total_equity_usd) < 0 ? '#b91c1c' : 'var(--primary-dark)'};">${Number(p.total_equity_usd) < 0 ? '-' : ''}$${fmt(Math.abs(p.total_equity_usd), 2)}</td>
             <td class="num">${p.is_active ? `${p.est_unclosed_share_usd < 0 ? '-' : ''}$${fmt(Math.abs(p.est_unclosed_share_usd), 2)}` : '—'}</td>
             <td>
               <div class="flex gap-1 flex-wrap">
@@ -7733,14 +7758,32 @@
           </tr>`;
       }).join('') || `<tr><td colspan="7" class="text-muted" style="text-align:center;">لا يوجد شركاء مسجّلون بعد — أضف بطاقة كل شريك من النموذج أدناه</td></tr>`;
 
-      // Populate partner dropdown for Tab 2 (Partner Tx)
+      // Populate partner dropdown for Tab 2 (Partner Tx — active partners only)
+      const activePartnersOnly = partners.filter(p => p.is_active);
       const txSel = document.getElementById('prt-tx-partner');
       if (txSel) {
         const prev = txSel.value;
-        txSel.innerHTML = partners.length
-          ? partners.map(p => `<option value="${p.id}">${escapeHtmlText(p.name)} (${fmt(p.share_pct, 2)}%)</option>`).join('')
-          : `<option value="">أضف شريكاً أولاً</option>`;
+        txSel.innerHTML = activePartnersOnly.length
+          ? activePartnersOnly.map(p => `<option value="${p.id}">${escapeHtmlText(p.name)} (${fmt(p.share_pct, 2)}%)</option>`).join('')
+          : `<option value="">لا يوجد شركاء فعالون</option>`;
         if (prev && [...txSel.options].some(o => o.value === prev)) txSel.value = prev;
+      }
+
+      // Render Partner Cash Transactions History Table
+      const txHistBody = document.getElementById('prt-txs-history-body');
+      if (txHistBody) {
+        txHistBody.innerHTML = (d.partner_txs || []).map(t => {
+          const isRev = t.status === 'reversed';
+          return `
+            <tr style="${isRev ? 'opacity:0.6;' : ''}">
+              <td class="num font-bold">${escapeHtmlText(t.doc_no)}</td>
+              <td class="num text-xs">${escapeHtmlText(t.entry_date)}</td>
+              <td class="text-xs">${escapeHtmlText(t.description)}</td>
+              <td class="num font-bold">$${fmt(t.amount_usd, 2)}</td>
+              <td>${isRev ? '<span class="badge badge-danger">ملغى عكسياً</span>' : '<span class="badge badge-success">مرحّل</span>'}</td>
+              <td>${isRev ? '—' : `<button type="button" class="btn-danger btn-sm" onclick="reversePartnerTx(${t.entry_id}, '${escapeHtmlText(t.doc_no)}', '${escapeHtmlText(t.entry_date)}')">↩️ إلغاء عكسي</button>`}</td>
+            </tr>`;
+        }).join('') || `<tr><td colspan="6" class="text-muted" style="text-align:center;">لا توجد حركات مسجّلة بعد</td></tr>`;
       }
 
       // Render Distributions History Table
@@ -7990,6 +8033,20 @@
       toast(`تم ترحيل التوزيع ${data.doc_no} وتوليد القيد ${data.journal_doc_no} بنجاح!`, 'success');
       document.getElementById('prt-dist-amount').value = '';
       document.getElementById('prt-dist-notes').value = '';
+      await refreshAllData();
+      fetchPartnersDashboard();
+    }
+
+    async function reversePartnerTx(entryId, docNo, entryDate) {
+      const res = await uiPromptReversal(`إلغاء عكسي لقيد حركة الشريك ${docNo} (سيُعكس أثر الصندوق وحساب الشريك):`, 'إلغاء حركة شريك', entryDate || '');
+      if (!res) return;
+      const { error } = await sb.rpc('rpc_reverse_journal_entry', {
+        p_entry_id: entryId,
+        p_reason: typeof res === 'string' ? res : res.reason,
+        p_reversal_date: typeof res === 'string' ? null : res.date
+      });
+      if (error) { toast('خطأ: ' + error.message, 'error'); return; }
+      toast('تم إلغاء حركة الشريك بالقيد العكسي بنجاح', 'success');
       await refreshAllData();
       fetchPartnersDashboard();
     }
