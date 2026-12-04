@@ -918,6 +918,68 @@
       height: 24px;
     }
 
+    /* Financial Analysis & Ratios Cockpit */
+    .an-section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin: 14px 0 8px;
+      padding: 6px 10px;
+      background: #e6f4ef;
+      border-right: 4px solid var(--primary);
+      border-radius: 8px;
+    }
+    .ratio-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .ratio-card {
+      background: #f7fcfa;
+      border: 1.5px solid #c5e3d9;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color 0.15s ease;
+    }
+    .ratio-card.status-good { border-color: #86efac; background: #f3fdf6; }
+    .ratio-card.status-warn { border-color: #fcd34d; background: #fffbeb; }
+    .ratio-card.status-bad  { border-color: #fca5a5; background: #fef2f2; }
+    .ratio-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .ratio-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--secondary);
+    }
+    .ratio-val {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.2;
+    }
+    .ratio-desc {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .fx-stress-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+    }
+
   </style>
 </head>
 <body>
@@ -1305,6 +1367,18 @@
     </svg></div>
             <div class="tile-title">بطاقات</div>
             <div class="tile-sub">المواد • الأصناف • وحدات القياس</div>
+          </button>
+
+          <button type="button" class="tile-btn" onclick="openFinancialAnalyticsDirect()">
+            <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <circle cx="24" cy="24" r="17" fill="#0f766e" fill-opacity="0.14" stroke="#0f766e" stroke-width="2.8"/>
+      <path d="M13 28L20 21L26 26L35 16" stroke="#15803d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M29 16H35V22" stroke="#15803d" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="20" cy="21" r="2.2" fill="#115e59"/>
+      <circle cx="26" cy="26" r="2.2" fill="#115e59"/>
+    </svg></div>
+            <div class="tile-title">التحليل المالي والمؤشرات</div>
+            <div class="tile-sub">السيولة • الربحية • الدوران • الانكشاف</div>
           </button>
 
           <button type="button" class="tile-btn" onclick="openSection('sec-settings', 'الإعدادات')">
@@ -2847,6 +2921,18 @@
             <div class="tile-title">الأرباح والحركة</div>
             <div class="tile-sub">المبيعات • المشتريات • الأرباح • Excel</div>
           </button>
+
+          <button type="button" class="tile-btn" onclick="openReportSubPanel('rep-panel-analytics', 'التحليل المالي والمؤشرات العالمية')">
+            <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <circle cx="24" cy="24" r="17" fill="#0f766e" fill-opacity="0.14" stroke="#0f766e" stroke-width="2.8"/>
+      <path d="M13 28L20 21L26 26L35 16" stroke="#15803d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M29 16H35V22" stroke="#15803d" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="20" cy="21" r="2.2" fill="#115e59"/>
+      <circle cx="26" cy="26" r="2.2" fill="#115e59"/>
+    </svg></div>
+            <div class="tile-title">التحليل المالي والمؤشرات</div>
+            <div class="tile-sub">السيولة • الكفاءة • توزيع الأصول • الفروع</div>
+          </button>
         </div>
 
         <!-- Reports Detail Wrapper -->
@@ -3051,30 +3137,6 @@
                 </div>
               </div>
 
-              <div class="fin-kpi-grid">
-                <div class="fin-kpi-card">
-                  <div class="fin-kpi-top">
-                    <span class="fin-kpi-lbl">صافي المبيعات</span>
-                    <span class="fin-kpi-pct">100%</span>
-                  </div>
-                  <div class="fin-kpi-val num" id="inc-kpi-sales">$0.00</div>
-                </div>
-                <div class="fin-kpi-card" style="background:#eaf5f1;border-color:#99d1bf;">
-                  <div class="fin-kpi-top">
-                    <span class="fin-kpi-lbl" style="color:var(--primary-dark);">مجمل الربح</span>
-                    <span class="fin-kpi-pct" id="inc-kpi-gross-pct" style="background:#ccfbf1;color:#0f766e;">0%</span>
-                  </div>
-                  <div class="fin-kpi-val num" id="inc-kpi-gross">$0.00</div>
-                </div>
-                <div class="fin-kpi-card" id="inc-kpi-net-card" style="background:#dcfce7;border-color:#15803d;">
-                  <div class="fin-kpi-top">
-                    <span class="fin-kpi-lbl" id="inc-kpi-net-lbl" style="color:#14532d;">صافي الربح</span>
-                    <span class="fin-kpi-pct" id="inc-kpi-net-pct" style="background:#bbf7d0;color:#14532d;">0%</span>
-                  </div>
-                  <div class="fin-kpi-val num" id="inc-kpi-net" style="color:#14532d;">$0.00</div>
-                </div>
-              </div>
-
               <div class="fin-stmt-list">
                 <div class="fin-stmt-hdr">
                   <span>البند المحاسبي</span>
@@ -3101,20 +3163,6 @@
                 </div>
               </div>
 
-              <div class="bs-alloc-card">
-                <div class="bs-alloc-head">
-                  <span>📊 توزيع الأصول (السيولة • المخزون • الذمم • الأصول الثابتة)</span>
-                  <span class="num" id="bs-alloc-total" style="color:var(--primary-dark);">$0.00</span>
-                </div>
-                <div class="bs-alloc-bar">
-                  <div class="bs-seg-cash" id="bs-bar-cash" style="width:0%;"></div>
-                  <div class="bs-seg-stock" id="bs-bar-stock" style="width:0%;"></div>
-                  <div class="bs-seg-fixed" id="bs-bar-fixed" style="width:0%;"></div>
-                  <div class="bs-seg-rec" id="bs-bar-rec" style="width:0%;"></div>
-                </div>
-                <div class="bs-alloc-legend" id="bs-alloc-legend"></div>
-              </div>
-
               <div class="bs-t-grid">
                 <div class="bs-side-card">
                   <div class="bs-side-hdr">
@@ -3131,6 +3179,131 @@
                   </div>
                   <div class="bs-side-body" id="bs-liab-body"></div>
                 </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 4: Financial Analysis & Global KPI Ratios (التحليل المالي والمؤشرات) -->
+          <div id="rep-panel-analytics" class="rep-sub-panel admin-only hidden">
+            <div class="card">
+              <div class="card-title">
+                <span>📈 لوحة التحليل المالي والمؤشرات العالمية</span>
+                <div class="flex items-center gap-1 flex-wrap">
+                  <select id="an-currency" onchange="renderFinancialAnalyticsUI()" style="min-height:36px;padding:4px 10px;font-size:13px;width:auto;">
+                    <option value="USD">بالدولار ($ USD — عملة الأساس)</option>
+                    <option value="SYP">بالليرة السورية (ل.س)</option>
+                  </select>
+                  <button type="button" class="btn-outline btn-sm" onclick="fetchFinancialAnalytics()">🔄 تحديث</button>
+                  <button type="button" class="btn-secondary btn-sm" onclick="exportAdminReportPdf('analytics')">📄 تصدير PDF</button>
+                  <button type="button" class="btn-excel btn-sm" onclick="exportTableExcel('analytics')">📥 تصدير Excel</button>
+                </div>
+              </div>
+
+              <div class="text-xs text-muted mb-2" id="an-meta-strip" style="background:#eaf5f1;padding:8px 12px;border-radius:10px;border:1px solid #c5e3d9;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;">
+                <span id="an-scope-lbl">—</span>
+                <span id="an-days-lbl">—</span>
+              </div>
+
+              <!-- Smart FX Revaluation Alert if unrevalued gap exists -->
+              <div id="an-fx-alert" class="hidden mb-2" style="background:#fef3c7;border:1.5px solid #d97706;color:#92400e;border-radius:10px;padding:10px 12px;font-size:13px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+                <span id="an-fx-alert-text"></span>
+                <button type="button" class="btn-warning btn-sm" onclick="openReportSubPanel('rep-panel-adjusting','التسويات والافتتاحي والإقفال');switchAdjTab('adj-tab-fx-reval',document.getElementById('pill-fxr-tab'));">💱 تشغيل إعادة التقييم الآن</button>
+              </div>
+
+              <!-- 1) Profitability Hero KPIs (Transferred from Income Statement) + Return Ratios -->
+              <div class="an-section-title">
+                <span>💰 1) مؤشرات الربحية والهوامش والعوائد</span>
+                <span class="text-xs text-muted">Profitability &amp; Returns</span>
+              </div>
+              <div class="fin-kpi-grid">
+                <div class="fin-kpi-card">
+                  <div class="fin-kpi-top">
+                    <span class="fin-kpi-lbl">صافي المبيعات</span>
+                    <span class="fin-kpi-pct">100%</span>
+                  </div>
+                  <div class="fin-kpi-val num" id="an-kpi-sales">$0.00</div>
+                </div>
+                <div class="fin-kpi-card" style="background:#eaf5f1;border-color:#99d1bf;">
+                  <div class="fin-kpi-top">
+                    <span class="fin-kpi-lbl" style="color:var(--primary-dark);">مجمل الربح</span>
+                    <span class="fin-kpi-pct" id="an-kpi-gross-pct" style="background:#ccfbf1;color:#0f766e;">—</span>
+                  </div>
+                  <div class="fin-kpi-val num" id="an-kpi-gross">$0.00</div>
+                </div>
+                <div class="fin-kpi-card" id="an-kpi-net-card" style="background:#dcfce7;border-color:#15803d;">
+                  <div class="fin-kpi-top">
+                    <span class="fin-kpi-lbl" id="an-kpi-net-lbl" style="color:#14532d;">صافي الربح</span>
+                    <span class="fin-kpi-pct" id="an-kpi-net-pct" style="background:#bbf7d0;color:#14532d;">—</span>
+                  </div>
+                  <div class="fin-kpi-val num" id="an-kpi-net" style="color:#14532d;">$0.00</div>
+                </div>
+              </div>
+              <div class="ratio-grid" id="an-profit-ratios"></div>
+
+              <!-- 2) Liquidity & Working Capital -->
+              <div class="an-section-title">
+                <span>💧 2) مؤشرات السيولة ورأس المال العامل</span>
+                <span class="text-xs text-muted">Liquidity &amp; Working Capital</span>
+              </div>
+              <div class="ratio-grid" id="an-liquidity-ratios"></div>
+
+              <!-- 3) Efficiency & Cash Conversion Cycle -->
+              <div class="an-section-title">
+                <span>⚡ 3) الكفاءة ودوران المخزون ودورة التحول النقدي</span>
+                <span class="text-xs text-muted">Efficiency &amp; Cash Cycle</span>
+              </div>
+              <div class="ratio-grid" id="an-efficiency-ratios"></div>
+
+              <!-- 4) Asset Allocation (Transferred from Balance Sheet) & Solvency -->
+              <div class="an-section-title">
+                <span>🏛️ 4) هيكل وتوزيع الأصول والملاءة المالية</span>
+                <span class="text-xs text-muted">Asset Mix &amp; Solvency</span>
+              </div>
+              <div class="bs-alloc-card">
+                <div class="bs-alloc-head">
+                  <span>📊 توزيع الأصول (السيولة • المخزون • الذمم • الأصول الثابتة)</span>
+                  <span class="num" id="an-alloc-total" style="color:var(--primary-dark);">$0.00</span>
+                </div>
+                <div class="bs-alloc-bar">
+                  <div class="bs-seg-cash" id="an-bar-cash" style="width:0%;"></div>
+                  <div class="bs-seg-stock" id="an-bar-stock" style="width:0%;"></div>
+                  <div class="bs-seg-fixed" id="an-bar-fixed" style="width:0%;"></div>
+                  <div class="bs-seg-rec" id="an-bar-rec" style="width:0%;"></div>
+                </div>
+                <div class="bs-alloc-legend" id="an-alloc-legend"></div>
+              </div>
+              <div class="ratio-grid" id="an-solvency-ratios"></div>
+
+              <!-- 5) SYP FX Exposure & ±10% Stress Test -->
+              <div class="an-section-title">
+                <span>💱 5) تحليل الانكشاف على الليرة السورية واختبار الإجهاد (±10%)</span>
+                <span class="text-xs text-muted">SYP FX Risk Analysis</span>
+              </div>
+              <div class="fx-stress-grid mb-2" id="an-fx-exposure-grid"></div>
+
+              <!-- 6) Branch Performance Comparison -->
+              <div class="an-section-title">
+                <span>🏪 6) مقارنة أداء وربحية الفروع</span>
+                <span class="text-xs text-muted">Branch Benchmarking</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>الفرع / المركز</th>
+                      <th>صافي المبيعات</th>
+                      <th>مجمل الربح</th>
+                      <th>المصاريف التشغيلية</th>
+                      <th>صافي الربح</th>
+                      <th>هامش الصافي</th>
+                      <th>السيولة المتوفرة</th>
+                      <th>قيمة المخزون</th>
+                    </tr>
+                  </thead>
+                  <tbody id="an-branches-body">
+                    <tr><td colspan="8" class="text-muted" style="text-align:center;">لا توجد حركات فروع في الفترة المختارة</td></tr>
+                  </tbody>
+                </table>
               </div>
             </div>
           </div>
@@ -3708,6 +3881,7 @@
     let cachedTrialBalance = null;
     let cachedIncomeStmt = null;
     let cachedBalanceSheet = null;
+    let cachedFinancialAnalytics = null;
     let cachedJournalEntries = [];
     let cachedCashboxStmt = null;
     let cachedPartyStmt = null;
@@ -4097,10 +4271,16 @@
       else if (panelId === 'rep-panel-trial') { fetchTrialBalance(); }
       else if (panelId === 'rep-panel-income') { fetchIncomeStatement(); }
       else if (panelId === 'rep-panel-balance') { fetchBalanceSheet(); }
+      else if (panelId === 'rep-panel-analytics') { fetchFinancialAnalytics(); }
       else if (panelId === 'rep-panel-account-stmt') { filterRepAccounts(false); fetchAccountStatement(); }
       else if (panelId === 'rep-panel-adjusting') { onAdjustingTypeChange(); onOpeningKindChange(); }
       else if (panelId === 'rep-panel-journal') { fetchJournalEntries(); }
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openFinancialAnalyticsDirect() {
+      openSection('sec-reports', 'التحليل المالي والمؤشرات');
+      openReportSubPanel('rep-panel-analytics', 'التحليل المالي والمؤشرات العالمية');
     }
 
     function openAccountStatementPanel(accountId) {
@@ -4123,6 +4303,7 @@
       else if (activeAdminReportPanel === 'rep-panel-trial') fetchTrialBalance();
       else if (activeAdminReportPanel === 'rep-panel-income') fetchIncomeStatement();
       else if (activeAdminReportPanel === 'rep-panel-balance') fetchBalanceSheet();
+      else if (activeAdminReportPanel === 'rep-panel-analytics') fetchFinancialAnalytics();
       else if (activeAdminReportPanel === 'rep-panel-account-stmt') fetchAccountStatement();
       else if (activeAdminReportPanel === 'rep-panel-journal') fetchJournalEntries();
     }
@@ -6413,16 +6594,6 @@
       document.getElementById('inc-stmt-scope').textContent = `${d.periodLabel} • ${d.scopeLabel}`;
       document.getElementById('inc-hdr-curr').textContent = `المبلغ (${curr === 'SYP' ? 'ل.س' : '$ USD'}) / % من المبيعات`;
 
-      document.getElementById('inc-kpi-sales').textContent = fVal(d.net_sales_usd);
-      document.getElementById('inc-kpi-gross').textContent = fVal(d.gross_profit_usd);
-      document.getElementById('inc-kpi-gross-pct').textContent = d.gross_margin_pct === null ? '—' : `${d.gross_margin_pct}%`;
-      const netEl = document.getElementById('inc-kpi-net');
-      netEl.textContent = fVal(d.net_profit_usd);
-      netEl.style.color = d.net_profit_usd >= 0 ? '#14532d' : '#b91c1c';
-      document.getElementById('inc-kpi-net-lbl').textContent = d.net_profit_usd >= 0 ? 'صافي الربح' : 'صافي الخسارة';
-      document.getElementById('inc-kpi-net-pct').textContent = d.net_margin_pct === null ? '—' : `${d.net_margin_pct}%`;
-      document.getElementById('inc-kpi-net-card').style.background = d.net_profit_usd >= 0 ? '#dcfce7' : '#fee2e2';
-
       const rows = [
         { key: 'gross_sales', sign: '+', signType: 'plus', label: '[41100] إجمالي المبيعات', usd: d.gross_sales_usd, style: 'bold' },
         ...(d.sales_return_usd > 0 ? [{ key: 'ret', sign: '−', signType: 'minus', label: '[41200] مرتجع المبيعات', usd: d.sales_return_usd, style: 'minus' }] : []),
@@ -6541,22 +6712,6 @@
         }
       ];
 
-      // Allocation bar
-      const alloc = d.allocation || { cash_usd: 0, stock_usd: 0, rec_usd: 0, fixed_usd: 0 };
-      const pCash = clampPct(alloc.cash_usd), pStock = clampPct(alloc.stock_usd), pFixed = clampPct(alloc.fixed_usd), pRec = clampPct(alloc.rec_usd);
-      document.getElementById('bs-alloc-total').textContent = fVal(totAssets);
-      document.getElementById('bs-bar-cash').style.width = `${pCash}%`;
-      document.getElementById('bs-bar-stock').style.width = `${pStock}%`;
-      document.getElementById('bs-bar-fixed').style.width = `${pFixed}%`;
-      document.getElementById('bs-bar-rec').style.width = `${pRec}%`;
-      const leg = [
-        `<span class="bs-leg-item"><span class="bs-leg-dot" style="background:#15803d;"></span>السيولة: <strong>${pCash}%</strong> (${fVal(alloc.cash_usd)})</span>`,
-        `<span class="bs-leg-item"><span class="bs-leg-dot" style="background:#0f766e;"></span>المخزون: <strong>${pStock}%</strong> (${fVal(alloc.stock_usd)})</span>`
-      ];
-      if (alloc.fixed_usd > 0) leg.push(`<span class="bs-leg-item"><span class="bs-leg-dot" style="background:#0284c7;"></span>الأصول الثابتة: <strong>${pFixed}%</strong> (${fVal(alloc.fixed_usd)})</span>`);
-      if (alloc.rec_usd > 0) leg.push(`<span class="bs-leg-item"><span class="bs-leg-dot" style="background:#d97706;"></span>الذمم: <strong>${pRec}%</strong> (${fVal(alloc.rec_usd)})</span>`);
-      document.getElementById('bs-alloc-legend').innerHTML = leg.join('');
-
       const renderSide = (sections, totalLabel, totalVal) => sections.map(sec => `
         <div class="bs-sec-hdr"><span>${sec.title}</span><span class="num">${fVal(sec.total)} (${sec.pct}%)</span></div>
         ${sec.rows.map(row => {
@@ -6568,6 +6723,269 @@
       document.getElementById('bs-liab-body').innerHTML = renderSide(bsLiabSections, 'إجمالي الالتزامات وحقوق الملكية', totLE);
 
       lastFinancialReportSnapshot = { ...(lastFinancialReportSnapshot || {}), bs: d, bsCurr: curr, bsAssetsSections, bsLiabSections, bsTotalFormatted: fVal(totAssets) };
+    }
+
+
+    // Financial Analysis & Global Ratios Engine
+    async function fetchFinancialAnalytics() {
+      const f = getReportFilters();
+      const { data, error } = await sb.rpc('rpc_get_financial_analytics', {
+        p_date_from: f.dateFrom, p_date_to: f.dateTo, p_branch_id: f.branchId
+      });
+      if (error) { toast('خطأ في التحليل المالي: ' + error.message, 'error'); return; }
+      cachedFinancialAnalytics = { ...data, ...f };
+      renderFinancialAnalyticsUI();
+    }
+
+    function renderFinancialAnalyticsUI() {
+      if (!cachedFinancialAnalytics) return;
+      const d = cachedFinancialAnalytics;
+      const curr = document.getElementById('an-currency')?.value || 'USD';
+      const r = d.exchange_rate || state.settings.exchange_rate || 15000;
+      const fVal = (v) => fmtMoney(v, curr, r);
+
+      const tot = d.totals || {};
+      const liq = d.liquidity || {};
+      const prof = d.profitability || {};
+      const eff = d.efficiency || {};
+      const solv = d.solvency || {};
+      const fx = d.fx_exposure || {};
+      const alloc = d.allocation || { cash_usd: 0, stock_usd: 0, rec_usd: 0, fixed_usd: 0 };
+
+      document.getElementById('an-scope-lbl').textContent = `النطاق: ${d.scopeLabel} • الفترة: ${d.periodLabel}`;
+      document.getElementById('an-days-lbl').textContent = `مدة التحليل: ${d.period_days || 1} يوم • سعر الصرف: ${fmt(r, 0)} ل.س`;
+
+      // Pending FX revaluation smart alert
+      const pendFx = Number(fx.pending_fx_diff_usd || 0);
+      const fxAlert = document.getElementById('an-fx-alert');
+      if (Math.abs(pendFx) >= 0.05) {
+        fxAlert.classList.remove('hidden');
+        document.getElementById('an-fx-alert-text').innerHTML = `⚠️ يوجد فرق صرف غير مُعاد تقييمه قدره <strong class="num">${pendFx >= 0 ? '+' : '-'}$${fmt(Math.abs(pendFx), 2)}</strong> على أرصدة الليرة السورية بسعر الصرف الحالي — يُنصح بتشغيل إعادة التقييم قبل اعتماد القرارات.`;
+      } else {
+        fxAlert.classList.add('hidden');
+      }
+
+      const mkCard = ({ name, val, badgeText, status = 'neutral', desc }) => {
+        const badgeCls = status === 'good' ? 'badge-success' : (status === 'warn' ? 'badge-warning' : (status === 'bad' ? 'badge-danger' : 'badge-gray'));
+        return `
+          <div class="ratio-card status-${status}">
+            <div class="ratio-head">
+              <span class="ratio-name">${name}</span>
+              <span class="badge ${badgeCls}">${badgeText}</span>
+            </div>
+            <div class="ratio-val num">${val}</div>
+            <div class="ratio-desc">${desc}</div>
+          </div>`;
+      };
+
+      // 1) Profitability Hero KPIs (Transferred from Income Statement) + Return Ratios
+      document.getElementById('an-kpi-sales').textContent = fVal(tot.net_sales_usd);
+      document.getElementById('an-kpi-gross').textContent = fVal(tot.gross_profit_usd);
+      document.getElementById('an-kpi-gross-pct').textContent = prof.gross_margin_pct === null ? '—' : `${prof.gross_margin_pct}%`;
+      const anNetEl = document.getElementById('an-kpi-net');
+      anNetEl.textContent = fVal(tot.net_profit_usd);
+      anNetEl.style.color = tot.net_profit_usd >= 0 ? '#14532d' : '#b91c1c';
+      document.getElementById('an-kpi-net-lbl').textContent = tot.net_profit_usd >= 0 ? 'صافي الربح' : 'صافي الخسارة';
+      document.getElementById('an-kpi-net-pct').textContent = prof.net_margin_pct === null ? '—' : `${prof.net_margin_pct}%`;
+      document.getElementById('an-kpi-net-card').style.background = tot.net_profit_usd >= 0 ? '#dcfce7' : '#fee2e2';
+
+      const opM = prof.operating_margin_pct;
+      const opexR = prof.opex_ratio_pct;
+      const roa = prof.roa_pct;
+      const roe = prof.roe_pct;
+      document.getElementById('an-profit-ratios').innerHTML = [
+        mkCard({
+          name: 'هامش الربح التشغيلي (قبل الصرف)',
+          val: opM === null ? '—' : `${opM}%`,
+          badgeText: opM === null ? 'لا مبيعات' : (opM >= 15 ? 'ممتاز' : (opM >= 5 ? 'مقبول' : 'ضعيف')),
+          status: opM === null ? 'neutral' : (opM >= 15 ? 'good' : (opM >= 5 ? 'warn' : 'bad')),
+          desc: `الربح التشغيلي: ${fVal(tot.operating_profit_usd)} (يقيس كفاءة النشاط بمعزل عن تقلّب الصرف)`
+        }),
+        mkCard({
+          name: 'نسبة المصاريف التشغيلية',
+          val: opexR === null ? '—' : `${opexR}%`,
+          badgeText: opexR === null ? 'لا مبيعات' : (opexR <= 15 ? 'منضبطة' : (opexR <= 25 ? 'متوسطة' : 'مرتفعة')),
+          status: opexR === null ? 'neutral' : (opexR <= 15 ? 'good' : (opexR <= 25 ? 'warn' : 'bad')),
+          desc: `إجمالي المصاريف: ${fVal(tot.opex_usd)} من صافي المبيعات`
+        }),
+        mkCard({
+          name: 'العائد على الأصول (ROA)',
+          val: roa === null ? '—' : `${roa}%`,
+          badgeText: roa === null ? '—' : (roa >= 5 ? 'جيد' : (roa > 0 ? 'موجب' : 'سالب')),
+          status: roa === null ? 'neutral' : (roa >= 5 ? 'good' : (roa > 0 ? 'warn' : 'bad')),
+          desc: 'صافي الربح ÷ إجمالي الأصول (كفاءة استثمار كامل أصول الشركة)'
+        }),
+        mkCard({
+          name: 'العائد على حقوق الملكية (ROE)',
+          val: roe === null ? '—' : `${roe}%`,
+          badgeText: roe === null ? '—' : (roe >= 10 ? 'قوي' : (roe > 0 ? 'موجب' : 'سالب')),
+          status: roe === null ? 'neutral' : (roe >= 10 ? 'good' : (roe > 0 ? 'warn' : 'bad')),
+          desc: 'صافي الربح ÷ حقوق الملكية (العائد الحقيقي على أموال الملاك)'
+        })
+      ].join('');
+
+      // 2) Liquidity & Working Capital
+      const wc = Number(liq.working_capital_usd || 0);
+      const cr = liq.current_ratio;
+      const qr = liq.quick_ratio;
+      const cashR = liq.cash_ratio;
+      const noCurLiab = Number(tot.current_liabilities_usd || 0) <= 0.01;
+      document.getElementById('an-liquidity-ratios').innerHTML = [
+        mkCard({
+          name: 'صافي رأس المال العامل',
+          val: fVal(wc),
+          badgeText: wc > 0 ? 'فائض أمان ✓' : (wc === 0 ? 'متعادل' : 'عجز سيولة!'),
+          status: wc > 0 ? 'good' : (wc === 0 ? 'neutral' : 'bad'),
+          desc: `الأصول المتداولة (${fVal(tot.current_assets_usd)}) − الالتزامات المتداولة (${fVal(tot.current_liabilities_usd)})`
+        }),
+        mkCard({
+          name: 'نسبة التداول (Current Ratio)',
+          val: noCurLiab ? '∞' : `${cr}x`,
+          badgeText: noCurLiab ? 'بلا التزامات ✓' : (cr >= 1.5 ? 'آمنة ✓' : (cr >= 1.0 ? 'مراقبة' : 'خطر!')),
+          status: noCurLiab ? 'good' : (cr >= 1.5 ? 'good' : (cr >= 1.0 ? 'warn' : 'bad')),
+          desc: 'المعيار العالمي الصحي ≥ 1.5 مرة لتغطية الالتزامات قصيرة الأجل'
+        }),
+        mkCard({
+          name: 'نسبة السيولة السريعة (Quick Ratio)',
+          val: noCurLiab ? '∞' : `${qr}x`,
+          badgeText: noCurLiab ? 'بلا التزامات ✓' : (qr >= 1.0 ? 'ممتازة ✓' : (qr >= 0.7 ? 'مقبولة' : 'ضغط نقدي')),
+          status: noCurLiab ? 'good' : (qr >= 1.0 ? 'good' : (qr >= 0.7 ? 'warn' : 'bad')),
+          desc: '(النقدية + الذمم المدينة) ÷ الالتزامات المتداولة (دون تسييل المخزون، المعيار ≥ 1.0)'
+        }),
+        mkCard({
+          name: 'نسبة السيولة النقدية (Cash Ratio)',
+          val: noCurLiab ? '∞' : `${cashR}x`,
+          badgeText: noCurLiab ? 'بلا التزامات ✓' : (cashR >= 0.5 ? 'مرتفعة ✓' : (cashR >= 0.2 ? 'مناسبة' : 'منخفضة')),
+          status: noCurLiab ? 'good' : (cashR >= 0.5 ? 'good' : (cashR >= 0.2 ? 'warn' : 'bad')),
+          desc: `النقدية الجاهزة (${fVal(tot.total_cash_usd)}) ÷ الالتزامات المتداولة`
+        })
+      ].join('');
+
+      // 3) Efficiency & Cash Conversion Cycle
+      const invT = eff.inventory_turnover;
+      const dio = eff.dio_days;
+      const dso = eff.dso_days;
+      const dpo = eff.dpo_days;
+      const ccc = eff.ccc_days;
+      document.getElementById('an-efficiency-ratios').innerHTML = [
+        mkCard({
+          name: 'معدل دوران المخزون',
+          val: invT === null ? '—' : `${invT} مرة`,
+          badgeText: invT === null ? 'لا بيانات كافية' : (invT >= 2 ? 'نشط ✓' : 'بطيء نسبياً'),
+          status: invT === null ? 'neutral' : (invT >= 2 ? 'good' : 'warn'),
+          desc: `تكلفة المبيعات ÷ متوسط المخزون خلال الفترة (${d.period_days} يوم)`
+        }),
+        mkCard({
+          name: 'أيام بقاء المخزون (DIO)',
+          val: dio === null ? '—' : `${dio} يوم`,
+          badgeText: dio === null ? '—' : (dio <= 30 ? 'سريع ✓' : (dio <= 60 ? 'متوسط' : 'تكدّس')),
+          status: dio === null ? 'neutral' : (dio <= 30 ? 'good' : (dio <= 60 ? 'warn' : 'bad')),
+          desc: 'متوسط عدد الأيام التي تبقى فيها البضاعة بالمستودعات قبل بيعها'
+        }),
+        mkCard({
+          name: 'متوسط فترة تحصيل الذمم (DSO)',
+          val: dso === null ? '—' : `${dso} يوم`,
+          badgeText: dso === null ? '—' : (dso <= 15 ? 'تحصيل ممتاز ✓' : (dso <= 35 ? 'مقبول' : 'تأخّر تحصيل')),
+          status: dso === null ? 'neutral' : (dso <= 15 ? 'good' : (dso <= 35 ? 'warn' : 'bad')),
+          desc: `الذمم المدينة الحالية: ${fVal(tot.ar_usd)} (كلما قلّت الأيام زادت السيولة)`
+        }),
+        mkCard({
+          name: 'دورة التحول النقدي (CCC)',
+          val: ccc === null ? '—' : `${ccc} يوم`,
+          badgeText: ccc === null ? '—' : (ccc <= 20 ? 'دورة ممتازة ✓' : (ccc <= 45 ? 'معتدلة' : 'دورة طويلة')),
+          status: ccc === null ? 'neutral' : (ccc <= 20 ? 'good' : (ccc <= 45 ? 'warn' : 'bad')),
+          desc: `أيام المخزون (${dio ?? 0}) + التحصيل (${dso ?? 0}) − سداد الموردين (${dpo ?? 0})`
+        })
+      ].join('');
+
+      // 4) Asset Allocation (Transferred from Balance Sheet) & Solvency
+      const totAssets = Number(tot.total_assets_usd || 0);
+      const clampPct = (v) => totAssets > 0 ? Math.max(0, Math.min(100, Number(((Math.max(0, v) / totAssets) * 100).toFixed(1)))) : 0;
+      const pCash = clampPct(alloc.cash_usd), pStock = clampPct(alloc.stock_usd), pFixed = clampPct(alloc.fixed_usd), pRec = clampPct(alloc.rec_usd);
+      document.getElementById('an-alloc-total').textContent = fVal(totAssets);
+      document.getElementById('an-bar-cash').style.width = `${pCash}%`;
+      document.getElementById('an-bar-stock').style.width = `${pStock}%`;
+      document.getElementById('an-bar-fixed').style.width = `${pFixed}%`;
+      document.getElementById('an-bar-rec').style.width = `${pRec}%`;
+      const leg = [
+        `<span class="bs-leg-item"><span class="bs-leg-dot" style="background:#15803d;"></span>السيولة: <strong>${pCash}%</strong> (${fVal(alloc.cash_usd)})</span>`,
+        `<span class="bs-leg-item"><span class="bs-leg-dot" style="background:#0f766e;"></span>المخزون: <strong>${pStock}%</strong> (${fVal(alloc.stock_usd)})</span>`
+      ];
+      if (alloc.fixed_usd > 0) leg.push(`<span class="bs-leg-item"><span class="bs-leg-dot" style="background:#0284c7;"></span>الأصول الثابتة: <strong>${pFixed}%</strong> (${fVal(alloc.fixed_usd)})</span>`);
+      if (alloc.rec_usd > 0) leg.push(`<span class="bs-leg-item"><span class="bs-leg-dot" style="background:#d97706;"></span>الذمم: <strong>${pRec}%</strong> (${fVal(alloc.rec_usd)})</span>`);
+      document.getElementById('an-alloc-legend').innerHTML = leg.join('');
+
+      const debtR = solv.debt_ratio_pct;
+      const eqR = solv.equity_ratio_pct;
+      const dte = solv.debt_to_equity;
+      document.getElementById('an-solvency-ratios').innerHTML = [
+        mkCard({
+          name: 'نسبة المديونية (Debt Ratio)',
+          val: debtR === null ? '—' : `${debtR}%`,
+          badgeText: debtR === null ? '—' : (debtR <= 40 ? 'آمنة جداً ✓' : (debtR <= 60 ? 'متوازنة' : 'مديونية عالية')),
+          status: debtR === null ? 'neutral' : (debtR <= 40 ? 'good' : (debtR <= 60 ? 'warn' : 'bad')),
+          desc: `إجمالي الالتزامات (${fVal(tot.total_liabilities_usd)}) ÷ إجمالي الأصول (${fVal(totAssets)})`
+        }),
+        mkCard({
+          name: 'نسبة التمويل الذاتي (Equity Ratio)',
+          val: eqR === null ? '—' : `${eqR}%`,
+          badgeText: eqR === null ? '—' : (eqR >= 60 ? 'ملاءة قوية ✓' : (eqR >= 40 ? 'مقبولة' : 'ضعيفة')),
+          status: eqR === null ? 'neutral' : (eqR >= 60 ? 'good' : (eqR >= 40 ? 'warn' : 'bad')),
+          desc: `حقوق الملكية (${fVal(tot.total_equity_usd)}) ÷ إجمالي الأصول`
+        }),
+        mkCard({
+          name: 'المديونية إلى حقوق الملكية (D/E)',
+          val: dte === null ? '—' : `${dte}x`,
+          badgeText: dte === null ? '—' : (dte <= 0.7 ? 'منخفضة المخاطر ✓' : (dte <= 1.5 ? 'متوسطة' : 'مرتفعة')),
+          status: dte === null ? 'neutral' : (dte <= 0.7 ? 'good' : (dte <= 1.5 ? 'warn' : 'bad')),
+          desc: 'حجم ديون الغير مقابل كل دولار واحد من رأس مال الملاك'
+        })
+      ].join('');
+
+      // 5) SYP FX Exposure & ±10% Stress Test
+      const netSyp = Number(fx.net_syp_native || 0);
+      const netSypUsd = Number(fx.net_syp_usd || 0);
+      const expPct = fx.syp_exposure_pct;
+      const expStatus = expPct === null ? 'neutral' : (Math.abs(expPct) <= 20 ? 'good' : (Math.abs(expPct) <= 40 ? 'warn' : 'bad'));
+      const up10 = Number(fx.stress_rate_up_10_usd || 0);
+      const dn10 = Number(fx.stress_rate_down_10_usd || 0);
+      document.getElementById('an-fx-exposure-grid').innerHTML = [
+        mkCard({
+          name: 'صافي المركز المكشوف بالليرة السورية',
+          val: `${netSyp < 0 ? '-' : ''}${fmt(Math.abs(netSyp), 0)} ل.س`,
+          badgeText: expPct === null ? '—' : `${expPct}% من الأصول`,
+          status: expStatus,
+          desc: `المعادل: ${netSypUsd < 0 ? '-' : ''}$${fmt(Math.abs(netSypUsd), 2)} (كاش ليرة: ${fmt(fx.syp_cash_native, 0)} + ذمم زبائن: ${fmt(fx.syp_ar_native, 0)} − موردين: ${fmt(fx.syp_ap_native, 0)})`
+        }),
+        mkCard({
+          name: 'اختبار إجهاد: ارتفاع الصرف +10%',
+          val: `${up10 >= 0 ? '+' : '-'}$${fmt(Math.abs(up10), 2)}`,
+          badgeText: `عند ${fmt(Math.round(r * 1.1), 0)} ل.س`,
+          status: up10 >= 0 ? 'good' : (Math.abs(up10) <= 50 ? 'warn' : 'bad'),
+          desc: 'الأثر الفوري على ثروة الشركة بالدولار لو تراجعت الليرة 10%'
+        }),
+        mkCard({
+          name: 'اختبار إجهاد: انخفاض الصرف −10%',
+          val: `${dn10 >= 0 ? '+' : '-'}$${fmt(Math.abs(dn10), 2)}`,
+          badgeText: `عند ${fmt(Math.round(r * 0.9), 0)} ل.س`,
+          status: dn10 >= 0 ? 'good' : (Math.abs(dn10) <= 50 ? 'warn' : 'bad'),
+          desc: 'الأثر الفوري على ثروة الشركة بالدولار لو تحسّنت الليرة 10%'
+        })
+      ].join('');
+
+      // 6) Branch Performance Comparison Table
+      const brRows = d.branches_performance || [];
+      document.getElementById('an-branches-body').innerHTML = brRows.map(b => `
+        <tr>
+          <td class="font-bold">${escapeHtmlText(b.branch_name)}</td>
+          <td class="num font-bold">${fVal(b.net_sales_usd)}</td>
+          <td class="num">${fVal(b.gross_profit_usd)}</td>
+          <td class="num" style="color:#b91c1c;">${fVal(b.opex_usd)}</td>
+          <td class="num font-bold" style="color:${b.net_profit_usd >= 0 ? '#15803d' : '#b91c1c'};">${fVal(b.net_profit_usd)}</td>
+          <td class="num font-bold">${b.net_margin_pct === null ? '—' : b.net_margin_pct + '%'}</td>
+          <td class="num">${fVal(b.cash_usd)}</td>
+          <td class="num">${fVal(b.stock_usd)}</td>
+        </tr>`).join('') || `<tr><td colspan="8" class="text-muted" style="text-align:center;">لا توجد حركات فروع في الفترة المختارة</td></tr>`;
     }
 
     // Account Ledger Statement
@@ -6970,6 +7388,46 @@
           customBodyHtml: `<div class="pdf-t-grid">${buildCol(s.bsAssetsSections, 'الموجودات (الأصول)', 'إجمالي الأصول')}${buildCol(s.bsLiabSections, 'الالتزامات وحقوق الملكية', 'إجمالي الالتزامات والملكية', 'liab')}</div>`,
           footerNote: 'قائمة المركز المالي الحقيقية (بصيغة حرف T) — ' + getCompanyName()
         });
+      } else if (kind === 'analytics' && cachedFinancialAnalytics) {
+        const d = cachedFinancialAnalytics;
+        const curr = document.getElementById('an-currency')?.value || 'USD';
+        const r = d.exchange_rate || 15000;
+        const fVal = (v) => fmtMoney(v, curr, r);
+        const tot = d.totals, liq = d.liquidity, prof = d.profitability, eff = d.efficiency, solv = d.solvency, fx = d.fx_exposure;
+        const noLiab = Number(tot.current_liabilities_usd || 0) <= 0.01;
+        const rows = [
+          ['السيولة', 'صافي رأس المال العامل', fVal(liq.working_capital_usd)],
+          ['السيولة', 'نسبة التداول (Current Ratio)', noLiab ? '∞ (بلا التزامات)' : `${liq.current_ratio}x`],
+          ['السيولة', 'نسبة السيولة السريعة (Quick Ratio)', noLiab ? '∞ (بلا التزامات)' : `${liq.quick_ratio}x`],
+          ['السيولة', 'نسبة السيولة النقدية (Cash Ratio)', noLiab ? '∞ (بلا التزامات)' : `${liq.cash_ratio}x`],
+          ['الربحية', 'هامش مجمل الربح (Gross Margin)', prof.gross_margin_pct === null ? '—' : `${prof.gross_margin_pct}%`],
+          ['الربحية', 'هامش الربح التشغيلي (Operating Margin)', prof.operating_margin_pct === null ? '—' : `${prof.operating_margin_pct}%`],
+          ['الربحية', 'هامش صافي الربح (Net Margin)', prof.net_margin_pct === null ? '—' : `${prof.net_margin_pct}%`],
+          ['الربحية', 'نسبة المصاريف التشغيلية (OpEx Ratio)', prof.opex_ratio_pct === null ? '—' : `${prof.opex_ratio_pct}%`],
+          ['العوائد', 'العائد على الأصول (ROA)', prof.roa_pct === null ? '—' : `${prof.roa_pct}%`],
+          ['العوائد', 'العائد على حقوق الملكية (ROE)', prof.roe_pct === null ? '—' : `${prof.roe_pct}%`],
+          ['الكفاءة', 'معدل دوران المخزون', eff.inventory_turnover === null ? '—' : `${eff.inventory_turnover} مرة`],
+          ['الكفاءة', 'أيام بقاء المخزون (DIO)', eff.dio_days === null ? '—' : `${eff.dio_days} يوم`],
+          ['الكفاءة', 'متوسط فترة تحصيل الذمم (DSO)', eff.dso_days === null ? '—' : `${eff.dso_days} يوم`],
+          ['الكفاءة', 'دورة التحول النقدي (CCC)', eff.ccc_days === null ? '—' : `${eff.ccc_days} يوم`],
+          ['الملاءة', 'نسبة المديونية (Debt Ratio)', solv.debt_ratio_pct === null ? '—' : `${solv.debt_ratio_pct}%`],
+          ['الملاءة', 'نسبة التمويل الذاتي (Equity Ratio)', solv.equity_ratio_pct === null ? '—' : `${solv.equity_ratio_pct}%`],
+          ['الملاءة', 'المديونية إلى حقوق الملكية (D/E)', solv.debt_to_equity === null ? '—' : `${solv.debt_to_equity}x`],
+          ['مخاطر الصرف', 'صافي الانكشاف على الليرة السورية', `${fmt(fx.net_syp_native, 0)} ل.س ($${fmt(fx.net_syp_usd, 2)})`],
+          ['مخاطر الصرف', 'أثر ارتفاع الصرف +10% / انخفاضه −10%', `${fx.stress_rate_up_10_usd >= 0 ? '+' : '-'}$${fmt(Math.abs(fx.stress_rate_up_10_usd), 2)} / ${fx.stress_rate_down_10_usd >= 0 ? '+' : '-'}$${fmt(Math.abs(fx.stress_rate_down_10_usd), 2)}`]
+        ];
+        openStyledPrintPdf({
+          reportTitle: `تقرير التحليل المالي والمؤشرات العالمية (${curr})`,
+          metaItems: [{ label: 'النطاق', value: d.scopeLabel }, { label: 'الفترة', value: `${d.periodLabel} (${d.period_days} يوم)` }],
+          summaryBoxes: [
+            { label: 'صافي المبيعات', value: fVal(tot.net_sales_usd), num: true },
+            { label: 'صافي الربح', value: fVal(tot.net_profit_usd), num: true },
+            { label: 'رأس المال العامل', value: fVal(liq.working_capital_usd), num: true, accent: true }
+          ],
+          headers: ['#', 'المحور', 'المؤشر المالي', 'القيمة'],
+          rowsHtml: rows.map((row, i) => `<tr><td class="center num">${i + 1}</td><td>${escapeHtmlText(row[0])}</td><td class="bold">${escapeHtmlText(row[1])}</td><td class="num bold">${escapeHtmlText(row[2])}</td></tr>`).join(''),
+          footerNote: 'تقرير التحليل المالي والمؤشرات — ' + getCompanyName()
+        });
       }
     }
 
@@ -7015,6 +7473,32 @@
           ...s.bsLiabSections.flatMap(sec => sec.rows.map(r => ({ 'الجانب': 'الالتزامات والملكية', 'القسم': sec.title, 'البند': r.label, 'القيمة ($)': r.value })))
         ];
         downloadSheet(rows, 'الميزانية', 'الميزانية_العمومية');
+      } else if (kind === 'analytics' && cachedFinancialAnalytics) {
+        const d = cachedFinancialAnalytics;
+        const tot = d.totals, liq = d.liquidity, prof = d.profitability, eff = d.efficiency, solv = d.solvency, fx = d.fx_exposure;
+        downloadSheet([
+          { 'المحور': 'السيولة', 'المؤشر': 'صافي رأس المال العامل ($)', 'القيمة': liq.working_capital_usd },
+          { 'المحور': 'السيولة', 'المؤشر': 'نسبة التداول (Current Ratio)', 'القيمة': liq.current_ratio ?? 'بلا التزامات' },
+          { 'المحور': 'السيولة', 'المؤشر': 'نسبة السيولة السريعة (Quick Ratio)', 'القيمة': liq.quick_ratio ?? 'بلا التزامات' },
+          { 'المحور': 'السيولة', 'المؤشر': 'نسبة السيولة النقدية (Cash Ratio)', 'القيمة': liq.cash_ratio ?? 'بلا التزامات' },
+          { 'المحور': 'الربحية', 'المؤشر': 'هامش مجمل الربح (%)', 'القيمة': prof.gross_margin_pct ?? '-' },
+          { 'المحور': 'الربحية', 'المؤشر': 'هامش الربح التشغيلي (%)', 'القيمة': prof.operating_margin_pct ?? '-' },
+          { 'المحور': 'الربحية', 'المؤشر': 'هامش صافي الربح (%)', 'القيمة': prof.net_margin_pct ?? '-' },
+          { 'المحور': 'الربحية', 'المؤشر': 'نسبة المصاريف التشغيلية (%)', 'القيمة': prof.opex_ratio_pct ?? '-' },
+          { 'المحور': 'العوائد', 'المؤشر': 'العائد على الأصول ROA (%)', 'القيمة': prof.roa_pct ?? '-' },
+          { 'المحور': 'العوائد', 'المؤشر': 'العائد على حقوق الملكية ROE (%)', 'القيمة': prof.roe_pct ?? '-' },
+          { 'المحور': 'الكفاءة', 'المؤشر': 'معدل دوران المخزون', 'القيمة': eff.inventory_turnover ?? '-' },
+          { 'المحور': 'الكفاءة', 'المؤشر': 'أيام بقاء المخزون DIO', 'القيمة': eff.dio_days ?? '-' },
+          { 'المحور': 'الكفاءة', 'المؤشر': 'متوسط فترة تحصيل الذمم DSO', 'القيمة': eff.dso_days ?? '-' },
+          { 'المحور': 'الكفاءة', 'المؤشر': 'دورة التحول النقدي CCC', 'القيمة': eff.ccc_days ?? '-' },
+          { 'المحور': 'الملاءة', 'المؤشر': 'نسبة المديونية (%)', 'القيمة': solv.debt_ratio_pct ?? '-' },
+          { 'المحور': 'الملاءة', 'المؤشر': 'نسبة التمويل الذاتي (%)', 'القيمة': solv.equity_ratio_pct ?? '-' },
+          { 'المحور': 'الملاءة', 'المؤشر': 'المديونية لحقوق الملكية (D/E)', 'القيمة': solv.debt_to_equity ?? '-' },
+          { 'المحور': 'مخاطر الصرف', 'المؤشر': 'صافي الانكشاف بالليرة (ل.س)', 'القيمة': fx.net_syp_native },
+          { 'المحور': 'مخاطر الصرف', 'المؤشر': 'معادل الانكشاف ($)', 'القيمة': fx.net_syp_usd },
+          { 'المحور': 'مخاطر الصرف', 'المؤشر': 'أثر ارتفاع الصرف +10% ($)', 'القيمة': fx.stress_rate_up_10_usd },
+          { 'المحور': 'مخاطر الصرف', 'المؤشر': 'أثر انخفاض الصرف -10% ($)', 'القيمة': fx.stress_rate_down_10_usd }
+        ], 'التحليل_المالي', 'التحليل_المالي_والمؤشرات');
       } else if (kind === 'account_stmt' && cachedAccountStmt) {
         downloadSheet((cachedAccountStmt.rows || []).map(r => ({ 'التاريخ': r.entry_date, 'المرجع': r.doc_no, 'الفرع': r.branch_name, 'الحساب': r.account_name, 'البيان': r.memo, 'مدين ($)': r.debit_usd, 'دائن ($)': r.credit_usd, 'الرصيد ($)': r.balance_usd })), 'دفتر_الأستاذ', `أستاذ_${cachedAccountStmt.code}`);
       } else if (kind === 'journal') {
