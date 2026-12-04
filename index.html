@@ -255,14 +255,15 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       background: #f7fcfa;
-      padding: 7px 12px;
+      padding: 7px 11px;
       border-radius: 11px;
       border: 1px solid #c5e3d9;
       margin-bottom: 9px;
       box-shadow: 0 1px 4px rgba(0,0,0,0.04);
     }
-    .sub-title { font-size: 14.5px; font-weight: 800; color: var(--primary-dark); display: flex; align-items: center; gap: 6px; }
+    .sub-title { font-size: 14px; font-weight: 800; color: var(--primary-dark); display: flex; align-items: center; gap: 6px; min-width: 0; line-height: 1.25; }
 
     /* Sub-Tabs inside a section (Icon Cards Grid) */
     .sub-pills {
@@ -1371,7 +1372,10 @@
       ========================================================== -->
       <div id="sub-screen-bar" class="sub-topbar hidden">
         <div class="sub-title" id="sub-screen-title">القسم</div>
-        <button type="button" id="sub-screen-parent-btn" class="btn-outline btn-sm hidden" onclick="goSubScreenParent()"></button>
+        <div class="flex items-center gap-1" style="flex-shrink:0;">
+          <button type="button" id="sub-screen-parent-btn" class="btn-outline btn-sm hidden" style="padding:5px 9px;min-height:34px;font-size:12px;white-space:nowrap;" onclick="goSubScreenParent()"></button>
+          <button type="button" id="sub-screen-home-btn" class="btn-outline btn-sm" style="padding:5px 9px;min-height:34px;font-size:12px;white-space:nowrap;" onclick="renderHomeUI()">🏠 الرئيسية</button>
+        </div>
       </div>
 
       <!-- =========================================================
@@ -4619,6 +4623,31 @@
     let activeAdminReportCategory = 'acct';
     const ACCT_REPORT_PANELS = new Set(['rep-panel-accounts', 'rep-panel-journal', 'rep-panel-adjusting', 'rep-panel-account-stmt']);
 
+    // =========================================================================
+    // MOBILE BROWSER BACK-BUTTON GUARD (Chrome Android User-Activation Safe)
+    // =========================================================================
+    let navGuardPrimed = false;
+    let navGuardNeedsReprime = false;
+    let navSeqCounter = 0;
+
+    function pushNavHistory(tag = 'view') {
+      try {
+        navSeqCounter += 1;
+        history.pushState({ posSmartApp: true, tag, seq: navSeqCounter }, '', '#' + tag);
+        navGuardPrimed = true;
+        navGuardNeedsReprime = false;
+      } catch {}
+    }
+
+    function ensureNavGuardOnGesture() {
+      if (document.getElementById('app-screen')?.classList.contains('hidden')) return;
+      if (!navGuardPrimed || navGuardNeedsReprime) {
+        pushNavHistory('app-guard');
+      }
+    }
+    document.addEventListener('pointerdown', ensureNavGuardOnGesture, { capture: true, passive: true });
+    document.addEventListener('keydown', ensureNavGuardOnGesture, { capture: true, passive: true });
+
     function setSubScreenParent(label, fn) {
       const btn = document.getElementById('sub-screen-parent-btn');
       subScreenParentAction = fn || null;
@@ -4655,13 +4684,14 @@
       }
     }
 
-    function renderHomeUI() {
+    function renderHomeUI(skipPush = false) {
       document.querySelectorAll('.sec-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById('sub-screen-bar').classList.add('hidden');
       setSubScreenParent(null, null);
       document.getElementById('home-dashboard').classList.remove('hidden');
       setActiveBottomNav('home');
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (!skipPush) pushNavHistory('home');
     }
 
     function openSection(secId, titleText, skipPush = false) {
@@ -4671,7 +4701,7 @@
       document.getElementById('sub-screen-bar').classList.remove('hidden');
       document.getElementById('sub-screen-title').textContent = titleText;
 
-      // Contextual parent back button for Admin sub-sections
+      // Contextual parent back button for Admin sub-sections (in addition to Home button)
       if (isAdmin && ['sec-cards', 'sec-invoices', 'sec-warehouse'].includes(secId)) {
         setSubScreenParent('↩️ المستودعات', () => openSection('sec-warehouses-hub', 'المستودعات'));
       } else if (isAdmin && secId === 'sec-cashbox') {
@@ -4713,7 +4743,7 @@
         document.getElementById('parties-menu').classList.remove('hidden');
         document.getElementById('parties-detail-wrap').classList.add('hidden');
       } else if (secId === 'sec-partners') {
-        if (!isAdmin) { renderHomeUI(); return; }
+        if (!isAdmin) { renderHomeUI(true); return; }
         fetchPartnersDashboard();
       } else if (secId === 'sec-reports') {
         if (isAdmin) {
@@ -4734,7 +4764,7 @@
       }
       document.getElementById(secId).classList.remove('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      if (!skipPush) history.pushState({ view: 'section', secId, titleText }, '', '#' + secId);
+      if (!skipPush) pushNavHistory(secId);
     }
 
     function openVoucherKindForm(vType, titleText) {
@@ -4744,7 +4774,7 @@
       onVoucherTypeChange();
       openCashboxSubPanel('cb-vouchers', titleText);
     }
-    function openCashboxSubPanel(panelId, titleText) {
+    function openCashboxSubPanel(panelId, titleText, skipPush = false) {
       document.getElementById('cb-menu').classList.add('hidden');
       document.getElementById('cb-detail-wrap').classList.remove('hidden');
       document.getElementById('cb-detail-title').textContent = titleText;
@@ -4752,6 +4782,7 @@
       document.getElementById(panelId).classList.remove('hidden');
       if (panelId === 'cb-statement') fetchCashboxStatement();
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (!skipPush) pushNavHistory(panelId);
     }
     function backToCashboxMenu() {
       document.getElementById('cb-detail-wrap').classList.add('hidden');
@@ -4759,13 +4790,14 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function openCardSubPanel(panelId, titleText) {
+    function openCardSubPanel(panelId, titleText, skipPush = false) {
       document.getElementById('cards-hub-menu').classList.add('hidden');
       document.getElementById('cards-detail-wrap').classList.remove('hidden');
       document.getElementById('cards-detail-title').textContent = titleText;
       document.querySelectorAll('#sec-cards .card-sub-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById(panelId)?.classList.remove('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (!skipPush) pushNavHistory(panelId);
     }
     function backToCardsHubMenu() {
       document.getElementById('cards-detail-wrap').classList.add('hidden');
@@ -4773,7 +4805,7 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function openWarehouseSubPanel(panelId, titleText) {
+    function openWarehouseSubPanel(panelId, titleText, skipPush = false) {
       document.getElementById('wh-menu').classList.add('hidden');
       document.getElementById('wh-detail-wrap').classList.remove('hidden');
       document.getElementById('wh-detail-title').textContent = titleText;
@@ -4781,6 +4813,7 @@
       document.getElementById(panelId).classList.remove('hidden');
       if (panelId === 'wh-inventory') fetchStockReport();
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (!skipPush) pushNavHistory(panelId);
     }
     function backToWarehouseMenu() {
       document.getElementById('wh-detail-wrap').classList.add('hidden');
@@ -4788,7 +4821,7 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function openPartiesSubPanel(panelId) {
+    function openPartiesSubPanel(panelId, skipPush = false) {
       const isPurch = userProfile?.role === 'purchasing';
       const isBranch = userProfile?.role === 'branch';
       document.getElementById('parties-menu').classList.add('hidden');
@@ -4802,6 +4835,7 @@
       if (panelId === 'parties-cards-panel') { hidePartyDupWarning(); fetchPartyBalances(); }
       if (panelId === 'parties-statement-panel') { filterRepParties(false); fetchPartyStatement(); }
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (!skipPush) pushNavHistory(panelId);
     }
     function backToPartiesMenu() {
       document.getElementById('parties-detail-wrap').classList.add('hidden');
@@ -4811,7 +4845,7 @@
 
     let activeAdminReportPanel = 'rep-panel-summary';
 
-    function openReportsCategory(cat) {
+    function openReportsCategory(cat, skipPush = false) {
       activeAdminReportCategory = cat === 'acct' ? 'acct' : 'reports';
       document.getElementById('rep-admin-hub').classList.add('hidden');
       document.getElementById('rep-detail-wrap').classList.add('hidden');
@@ -4820,11 +4854,12 @@
       document.getElementById('sub-screen-title').textContent = activeAdminReportCategory === 'acct' ? 'المحاسبة' : 'التقارير المالية';
       setActiveBottomNav(activeAdminReportCategory);
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (!skipPush) pushNavHistory('rep-' + activeAdminReportCategory);
     }
 
-    function openAdminReportsCategoryDirect(cat) {
-      openSection('sec-reports', cat === 'acct' ? 'المحاسبة' : 'التقارير المالية');
-      openReportsCategory(cat);
+    function openAdminReportsCategoryDirect(cat, skipPush = false) {
+      openSection('sec-reports', cat === 'acct' ? 'المحاسبة' : 'التقارير المالية', true);
+      openReportsCategory(cat, skipPush);
     }
 
     function backToReportsHub() {
@@ -4837,7 +4872,7 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function openReportSubPanel(panelId, titleText) {
+    function openReportSubPanel(panelId, titleText, skipPush = false) {
       activeAdminReportPanel = panelId;
       activeAdminReportCategory = ACCT_REPORT_PANELS.has(panelId) ? 'acct' : 'reports';
       document.getElementById('rep-admin-hub').classList.add('hidden');
@@ -4865,11 +4900,12 @@
       else if (panelId === 'rep-panel-adjusting') { onAdjustingTypeChange(); onOpeningKindChange(); }
       else if (panelId === 'rep-panel-journal') { fetchJournalEntries(); }
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (!skipPush) pushNavHistory(panelId);
     }
 
     function openAccountStatementPanel(accountId) {
       if (document.getElementById('sec-reports').classList.contains('hidden')) {
-        openSection('sec-reports', 'المحاسبة');
+        openSection('sec-reports', 'المحاسبة', true);
       }
       openReportSubPanel('rep-panel-account-stmt', 'كشف حركة حساب (الأستاذ)');
       const s = document.getElementById('rep-acc-search'); if (s) s.value = '';
@@ -4879,7 +4915,7 @@
     }
 
     function backToReportsMenu() {
-      openReportsCategory(activeAdminReportCategory);
+      openReportsCategory(activeAdminReportCategory, true);
     }
 
     function onReportsFilterChange() {
@@ -4916,7 +4952,7 @@
       }
     }
 
-    function openInvoiceTypeForm(type) {
+    function openInvoiceTypeForm(type, skipPush = false) {
       const titles = { sale: 'فاتورة بيع', purchase: 'فاتورة شراء', sale_return: 'مرتجع بيع', purchase_return: 'مرتجع شراء' };
       if (currentInvTypeKey && currentInvTypeKey !== type) captureCurrentTypeDraft(currentInvTypeKey);
       currentInvTypeKey = type;
@@ -4931,9 +4967,10 @@
       applyTypeDraftToForm(type);
       saveInvoiceDraft();
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (!skipPush) pushNavHistory('inv-' + type);
     }
 
-    function openInvoiceHistoryPanel() {
+    function openInvoiceHistoryPanel(skipPush = false) {
       document.getElementById('inv-type').value = '';
       document.getElementById('inv-type-menu').classList.add('hidden');
       document.getElementById('inv-editor-wrap').classList.add('hidden');
@@ -4943,6 +4980,7 @@
       if (!document.getElementById('inv-hist-date-to').value) document.getElementById('inv-hist-date-to').value = today;
       fetchInvoicesHistory();
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (!skipPush) pushNavHistory('inv-history');
     }
 
     function backToInvoiceTypeMenu() {
@@ -4956,47 +4994,71 @@
     window.addEventListener('popstate', () => {
       if (document.getElementById('app-screen').classList.contains('hidden')) return;
       const isAdmin = userProfile?.role === 'admin';
+      navGuardNeedsReprime = true;
 
+      // 1) Close any open modal first
+      const cModal = document.getElementById('custom-modal-backdrop');
+      if (cModal && !cModal.classList.contains('hidden')) {
+        document.getElementById('cmodal-cancel-btn')?.click();
+        return;
+      }
+      const invModal = document.getElementById('inv-detail-modal');
+      if (invModal && !invModal.classList.contains('hidden')) {
+        closeInvoiceDetailModal();
+        return;
+      }
+      const trfModal = document.getElementById('trf-detail-modal');
+      if (trfModal && !trfModal.classList.contains('hidden')) {
+        closeTransferDetailModal();
+        return;
+      }
+
+      // 2) Walk back step-by-step from sub-screens to parent menus
       if (!document.getElementById('sec-invoices').classList.contains('hidden')) {
         if (!document.getElementById('inv-editor-wrap').classList.contains('hidden') || !document.getElementById('inv-history-wrap').classList.contains('hidden')) {
-          backToInvoiceTypeMenu(); history.pushState({ view: 'section' }, '', '#sec-invoices'); return;
+          backToInvoiceTypeMenu(); return;
         }
-        if (isAdmin) { openSection('sec-warehouses-hub', 'المستودعات', true); history.pushState({ view: 'section' }, '', '#sec-warehouses-hub'); return; }
+        if (isAdmin) { openSection('sec-warehouses-hub', 'المستودعات', true); return; }
       }
       if (!document.getElementById('sec-cashbox').classList.contains('hidden')) {
         if (!document.getElementById('cb-detail-wrap').classList.contains('hidden')) {
-          backToCashboxMenu(); history.pushState({ view: 'section' }, '', '#sec-cashbox'); return;
+          backToCashboxMenu(); return;
         }
-        if (isAdmin) { openAdminReportsCategoryDirect('acct'); history.pushState({ view: 'section' }, '', '#sec-reports'); return; }
+        if (isAdmin) { openAdminReportsCategoryDirect('acct', true); return; }
       }
       if (!document.getElementById('sec-cards').classList.contains('hidden')) {
         if (!document.getElementById('cards-detail-wrap').classList.contains('hidden')) {
-          backToCardsHubMenu(); history.pushState({ view: 'section' }, '', '#sec-cards'); return;
+          backToCardsHubMenu(); return;
         }
-        if (isAdmin) { openSection('sec-warehouses-hub', 'المستودعات', true); history.pushState({ view: 'section' }, '', '#sec-warehouses-hub'); return; }
+        if (isAdmin) { openSection('sec-warehouses-hub', 'المستودعات', true); return; }
       }
       if (!document.getElementById('sec-warehouse').classList.contains('hidden')) {
         if (!document.getElementById('wh-detail-wrap').classList.contains('hidden')) {
-          backToWarehouseMenu(); history.pushState({ view: 'section' }, '', '#sec-warehouse'); return;
+          backToWarehouseMenu(); return;
         }
-        if (isAdmin) { openSection('sec-warehouses-hub', 'المستودعات', true); history.pushState({ view: 'section' }, '', '#sec-warehouses-hub'); return; }
+        if (isAdmin) { openSection('sec-warehouses-hub', 'المستودعات', true); return; }
       }
       if (!document.getElementById('sec-parties').classList.contains('hidden') && !document.getElementById('parties-detail-wrap').classList.contains('hidden')) {
-        backToPartiesMenu(); history.pushState({ view: 'section' }, '', '#sec-parties'); return;
+        backToPartiesMenu(); return;
       }
       if (!document.getElementById('sec-reports').classList.contains('hidden') && isAdmin) {
         if (!document.getElementById('rep-detail-wrap').classList.contains('hidden')) {
-          backToReportsMenu(); history.pushState({ view: 'section' }, '', '#sec-reports'); return;
+          backToReportsMenu(); return;
         }
         if (!document.getElementById('rep-admin-acct-wrap').classList.contains('hidden') || !document.getElementById('rep-admin-reports-wrap').classList.contains('hidden')) {
-          backToReportsHub(); history.pushState({ view: 'section' }, '', '#sec-reports'); return;
+          backToReportsHub(); return;
         }
       }
+
+      // 3) Top-level section -> Home screen
       if (!document.getElementById('sub-screen-bar').classList.contains('hidden')) {
-        renderHomeUI(); history.pushState({ view: 'home' }, '', '#home');
-      } else {
-        history.pushState({ view: 'home' }, '', '#home');
+        renderHomeUI(true);
+        return;
       }
+
+      // 4) Already on Home screen -> hold inside app & notify user
+      try { history.pushState({ posSmartApp: true, tag: 'home-hold' }, '', '#home'); } catch {}
+      toast('أنت في الشاشة الرئيسية — استخدم زر «خروج» بالأعلى لتسجيل الخروج', 'info');
     });
 
     // =========================================================================
@@ -5128,8 +5190,10 @@
       document.getElementById('mfg-admin-notice').classList.toggle('hidden', !isAdmin);
       document.getElementById('mfg-form-area').classList.toggle('hidden', isAdmin);
 
-      history.replaceState({ view: 'home' }, '', '#home');
-      history.pushState({ view: 'home' }, '', '#home');
+      history.replaceState({ posSmartApp: true, tag: 'home-base' }, '', '#home');
+      history.pushState({ posSmartApp: true, tag: 'home' }, '', '#home');
+      navGuardPrimed = false;
+      navGuardNeedsReprime = true;
       const todayIso = getLocalIsoDate(new Date().toISOString());
       ['mfg-date', 'rep-date-from', 'rep-date-to', 'inv-report-date', 'adj-ent-date', 'opn-date', 'fxr-date', 'cls-date', 'prt-tx-date', 'prt-dist-date'].forEach(id => {
         const el = document.getElementById(id); if (el && !el.value) el.value = todayIso;
@@ -5676,6 +5740,7 @@
 
       document.getElementById('invd-lines-body').innerHTML = `<tr><td colspan="5" class="text-muted" style="text-align:center;">جاري التحميل...</td></tr>`;
       document.getElementById('inv-detail-modal').classList.remove('hidden');
+      pushNavHistory('modal-inv');
 
       const { data } = await sb.from('invoice_items').select('*').eq('invoice_id', invoiceId).order('id');
       activeDetailLines = (data || []).map((li, i) => ({
@@ -6259,7 +6324,7 @@
     function openItemMovementPanel(itemId = null) {
       if (userProfile?.role === 'admin') {
         if (document.getElementById('sec-cards').classList.contains('hidden')) {
-          openSection('sec-cards', 'بطاقات المواد والحركة');
+          openSection('sec-cards', 'بطاقات المواد والحركة', true);
         }
         openCardSubPanel('card-sub-movement', 'بطاقة وحركة مادة');
       } else {
@@ -6458,6 +6523,7 @@
       document.getElementById('trfd-total-qty').textContent = fmt(activeDetailTrfLines.reduce((s, r) => s + r.qty, 0), 4);
       filterTransferDetailLines();
       document.getElementById('trf-detail-modal').classList.remove('hidden');
+      pushNavHistory('modal-trf');
     }
     function filterTransferDetailLines() {
       const q = (document.getElementById('trfd-search').value || '').trim().toLowerCase();
