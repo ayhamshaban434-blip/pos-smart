@@ -4129,6 +4129,47 @@
           <button type="button" class="btn-secondary admin-only" onclick="saveGeneralSettings()">💾 حفظ إعدادات النظام والرقابة</button>
         </div>
 
+        <!-- Full Database Backup & Atomic Restore Card (Admin Only) -->
+        <div class="card admin-only" style="border:1.5px solid #0f766e;">
+          <div class="card-title">
+            <span>🛡️ النسخ الاحتياطي والاستعادة الكاملة لقاعدة البيانات</span>
+            <span class="badge badge-info">JSON ذري ومتوازن 100%</span>
+          </div>
+          <div class="text-xs text-muted mb-2" style="background:#eaf5f1;padding:10px 12px;border-radius:10px;border:1px solid #c5e3d9;line-height:1.65;">
+            💡 يحفظ هذا القسم نسخة احتياطية كاملة لجميع بيانات شركتك (الإعدادات، الفروع، الشجرة، المواد، الزبائن والموردين، الشركاء، الفواتير، السندات، التحويلات، التصنيع، المخزون، الصناديق، ودفتر اليومية بالكامل) على جهازك بصيغة <strong>JSON</strong>، مع الحفاظ الكامل على حسابات وكلمات مرور المستخدمين عند الاستعادة.
+          </div>
+
+          <div class="grid grid-2 mb-2" style="gap:10px;">
+            <div style="background:#f7fcfa;border:1.5px solid #b7dcd0;border-radius:12px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+              <div>
+                <div class="font-bold text-sm" style="color:var(--primary-dark);">📥 1) تحميل نسخة احتياطية كاملة</div>
+                <div class="text-xs text-muted mt-1">يُنصح بأخذ نسخة أسبوعياً (وقبل أي إقفال أو تعديل كبير) والاحتفاظ بها في جهازك أو Google Drive.</div>
+              </div>
+              <button type="button" id="btn-export-backup" class="btn-primary" style="width:100%;" onclick="downloadFullBackupJson()">💾 تحميل نسخة احتياطية الآن (JSON)</button>
+            </div>
+
+            <div style="background:#fffbeb;border:1.5px solid #fcd34d;border-radius:12px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+              <div>
+                <div class="font-bold text-sm" style="color:#92400e;">♻️ 2) استعادة نسخة احتياطية سابقة</div>
+                <div class="text-xs mt-1" style="color:#92400e;">اختر ملف النسخة (.json) لمعاينة محتواه قبل الاستعادة. سيحفظ النظام نسخة أمان تلقائية للوضع الحالي قبل الاستبدال.</div>
+              </div>
+              <input type="file" id="backup-restore-file" accept=".json,application/json" onchange="onBackupFileSelected(event)" style="padding:7px;min-height:40px;font-size:13px;background:#fff;" />
+            </div>
+          </div>
+
+          <div id="backup-last-status" class="text-xs text-muted hidden mb-2" style="background:#dcfce7;color:#14532d;padding:8px 12px;border-radius:10px;font-weight:700;"></div>
+
+          <!-- Selected Backup Preview & Execute Box -->
+          <div id="backup-preview-box" class="hidden" style="background:#fef2f2;border:1.5px solid #dc2626;border-radius:12px;padding:12px;margin-top:8px;">
+            <div class="font-bold text-sm mb-2" style="color:#991b1b;">⚠️ معاينة ملف النسخة المختار قبل الاستعادة النهائية:</div>
+            <div id="backup-preview-meta" class="text-xs mb-2" style="color:#7f1d1d;line-height:1.7;"></div>
+            <div class="flex gap-2 flex-wrap">
+              <button type="button" id="btn-run-restore" class="btn-danger" style="flex:1;" onclick="submitRestoreFullBackup()">♻️ تنفيذ الاستعادة الكاملة الآن</button>
+              <button type="button" class="btn-outline" onclick="clearBackupRestoreSelection()">إلغاء</button>
+            </div>
+          </div>
+        </div>
+
       </section>
 
     </main>
@@ -6778,6 +6819,130 @@
       }).eq('id', 1);
       if (error) { toast('خطأ: ' + error.message, 'error'); return; }
       toast('تم حفظ إعدادات النظام والرقابة بنجاح', 'success'); await refreshAllData();
+    }
+
+
+    // =========================================================================
+    // FULL DATABASE BACKUP & ATOMIC RESTORE (JSON)
+    // =========================================================================
+    let pendingRestoreBackupObj = null;
+
+    function triggerJsonDownload(obj, filename) {
+      const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 300);
+    }
+
+    function buildBackupFilename(prefix = 'POS_SMART_Backup') {
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}`;
+      return `${prefix}_${stamp}.json`;
+    }
+
+    async function downloadFullBackupJson(silent = false, prefix = 'POS_SMART_Backup') {
+      const btn = document.getElementById('btn-export-backup');
+      if (btn && !silent) { btn.disabled = true; btn.textContent = 'جاري تجهيز النسخة الاحتياطية...'; }
+      try {
+        const { data, error } = await sb.rpc('rpc_export_full_backup');
+        if (error) {
+          if (!silent) toast('فشل أخذ النسخة الاحتياطية: ' + error.message, 'error');
+          return null;
+        }
+        const fname = buildBackupFilename(prefix);
+        triggerJsonDownload(data, fname);
+        const c = data.counts || {};
+        const statusEl = document.getElementById('backup-last-status');
+        if (statusEl && !silent) {
+          statusEl.textContent = `✅ تم حفظ النسخة الاحتياطية (${fname}) — القيود: ${fmt(c.journal_entries, 0)} | الفواتير: ${fmt(c.invoices, 0)} | السندات: ${fmt(c.vouchers, 0)} | المواد: ${fmt(c.items, 0)} | الأطراف: ${fmt(c.parties, 0)} | الشركاء: ${fmt(c.partners, 0)}`;
+          statusEl.classList.remove('hidden');
+        }
+        if (!silent) toast('تم تحميل النسخة الاحتياطية الكاملة على جهازك بنجاح!', 'success');
+        return data;
+      } finally {
+        if (btn && !silent) { btn.disabled = false; btn.textContent = '💾 تحميل نسخة احتياطية الآن (JSON)'; }
+      }
+    }
+
+    function clearBackupRestoreSelection() {
+      pendingRestoreBackupObj = null;
+      const inp = document.getElementById('backup-restore-file');
+      if (inp) inp.value = '';
+      document.getElementById('backup-preview-box')?.classList.add('hidden');
+    }
+
+    function onBackupFileSelected(e) {
+      const file = e.target?.files?.[0];
+      if (!file) { clearBackupRestoreSelection(); return; }
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || ''));
+          if (!parsed || parsed.app !== 'POS_SMART_ERP' || !parsed.tables || !Array.isArray(parsed.tables.accounts) || !Array.isArray(parsed.tables.branches)) {
+            toast('هذا الملف ليس نسخة احتياطية صالحة لنظام POS SMART ERP', 'error');
+            clearBackupRestoreSelection();
+            return;
+          }
+          pendingRestoreBackupObj = parsed;
+          const t = parsed.tables;
+          const expTime = parsed.exported_at ? formatStmtDateTime(parsed.exported_at) : 'غير محدد';
+          document.getElementById('backup-preview-meta').innerHTML = `
+            <div>• <strong>الشركة:</strong> ${escapeHtmlText(parsed.company_name || '—')} &nbsp;|&nbsp; <strong>تاريخ النسخة:</strong> <span class="num">${escapeHtmlText(expTime)}</span></div>
+            <div>• <strong>الفروع:</strong> <span class="num">${fmt((t.branches || []).length, 0)}</span> &nbsp;|&nbsp; <strong>الحسابات:</strong> <span class="num">${fmt((t.accounts || []).length, 0)}</span> &nbsp;|&nbsp; <strong>المواد:</strong> <span class="num">${fmt((t.items || []).length, 0)}</span> &nbsp;|&nbsp; <strong>الزبائن والموردون:</strong> <span class="num">${fmt((t.parties || []).length, 0)}</span> &nbsp;|&nbsp; <strong>الشركاء:</strong> <span class="num">${fmt((t.partners || []).length, 0)}</span></div>
+            <div>• <strong>القيود المحاسبية:</strong> <span class="num">${fmt((t.journal_entries || []).length, 0)}</span> &nbsp;|&nbsp; <strong>الفواتير:</strong> <span class="num">${fmt((t.invoices || []).length, 0)}</span> &nbsp;|&nbsp; <strong>السندات:</strong> <span class="num">${fmt((t.vouchers || []).length, 0)}</span></div>
+          `;
+          document.getElementById('backup-preview-box').classList.remove('hidden');
+        } catch (err) {
+          toast('تعذر قراءة ملف JSON — تأكد أنه غير تالف', 'error');
+          clearBackupRestoreSelection();
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
+    async function submitRestoreFullBackup() {
+      if (!pendingRestoreBackupObj) { toast('اختر ملف نسخة احتياطية أولاً', 'error'); return; }
+      const typed = await uiPromptReason(
+        'سيتم استبدال كافة بيانات النظام الحالية بمحتوى النسخة المختارة (مع حفظ نسخة أمان تلقائية للوضع الحالي أولاً). للتأكيد اكتب كلمة: استعادة',
+        'تأكيد استعادة النسخة الاحتياطية',
+        'اكتب كلمة: استعادة',
+        'تأكيد الاستعادة'
+      );
+      if (!typed) return;
+      if (typed.trim() !== 'استعادة') {
+        toast('تم إلغاء الاستعادة — يجب كتابة كلمة «استعادة» بالضبط للتأكيد', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('btn-run-restore');
+      btn.disabled = true;
+      btn.textContent = 'جاري حفظ نسخة أمان ثم الاستعادة...';
+      try {
+        // 1) Automatic pre-restore safety backup of current DB state
+        await downloadFullBackupJson(true, 'POS_SMART_PreRestore_Safety');
+
+        // 2) Execute atomic server-side restore (with full double-entry balance verification on COMMIT)
+        const { data, error } = await sb.rpc('rpc_restore_full_backup', { p_backup: pendingRestoreBackupObj });
+        if (error) {
+          toast('فشلت الاستعادة ولم تتأثر بياناتك الحالية: ' + error.message, 'error');
+          return;
+        }
+        clearBackupRestoreSelection();
+        let msg = `تمت الاستعادة بنجاح! (قيود: ${fmt(data?.journal_entries, 0)} • فواتير: ${fmt(data?.invoices, 0)} • سندات: ${fmt(data?.vouchers, 0)})`;
+        if (Number(data?.disabled_orphan_profiles || 0) > 0) {
+          msg += ` — تنبيه: تم إيقاف ${data.disabled_orphan_profiles} حساب موظف أُنشئ بعد تاريخ النسخة.`;
+        }
+        toast(msg, 'success');
+        await refreshAllData();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '♻️ تنفيذ الاستعادة الكاملة الآن';
+      }
     }
 
     // =========================================================================
