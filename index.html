@@ -115,7 +115,7 @@
     label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; color: #334155; }
 
     /* Layout & Cards */
-    .container { max-width: 1180px; margin: 0 auto; padding: 12px; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 9px 12px; }
     .card {
       background: var(--card);
       border-radius: var(--radius);
@@ -147,7 +147,7 @@
     .topbar {
       background: linear-gradient(135deg, #0f766e, #115e59);
       color: #fff;
-      padding: 12px 14px;
+      padding: 9px 12px;
       position: sticky;
       top: 0;
       z-index: 40;
@@ -159,16 +159,16 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 7px;
     }
-    .brand { font-size: 16.5px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .brand { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
     .conn-badge {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 3px 10px;
+      padding: 3px 9px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       background: rgba(255,255,255,0.18);
     }
@@ -179,72 +179,76 @@
     .hdr-stats {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      gap: 7px;
     }
     .hdr-stat-card {
       background: rgba(255,255,255,0.14);
       border: 1px solid rgba(255,255,255,0.18);
-      border-radius: 10px;
-      padding: 7px 10px;
+      border-radius: 9px;
+      padding: 5px 8px;
       backdrop-filter: blur(4px);
     }
-    .hdr-stat-lbl { font-size: 11px; opacity: 0.9; font-weight: 600; }
-    .hdr-stat-val { font-size: 14.5px; font-weight: 800; margin-top: 1px; }
+    .hdr-stat-lbl { font-size: 10.5px; opacity: 0.92; font-weight: 600; line-height: 1.25; }
+    .hdr-stat-val { font-size: 13.5px; font-weight: 800; margin-top: 1px; line-height: 1.25; }
 
-    /* Home Grid Dashboard (Big Icon Tiles) */
+    /* Home Grid Dashboard (Compact & Sleek Zero-Scroll Icon Tiles) */
     .home-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-      margin-top: 6px;
-    }
-    @media (min-width: 768px) {
-      .home-grid { grid-template-columns: repeat(3, 1fr); gap: 16px; }
+      gap: 9px;
+      margin-top: 3px;
     }
     .tile-btn {
-      background: #f7fcfa;
+      background: linear-gradient(180deg, #fafefd 0%, #f1faf6 100%);
       border: 1.5px solid #c5e3d9;
-      border-radius: 16px;
-      padding: 18px 12px;
+      border-radius: 14px;
+      padding: 10px 8px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      gap: 10px;
-      box-shadow: var(--shadow);
-      min-height: 126px;
+      gap: 5px;
+      box-shadow: 0 2px 8px rgba(15, 118, 110, 0.08);
+      min-height: 92px;
       transition: 0.15s ease;
       color: var(--secondary);
     }
-    .tile-btn:hover { border-color: var(--primary); transform: translateY(-2px); }
+    .tile-btn:hover { border-color: var(--primary); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(15, 118, 110, 0.13); }
     .tile-btn:active { transform: scale(0.97); background: #eaf5f1; }
     .tile-icon {
       width: auto;
       height: auto;
-      min-width: 48px;
-      min-height: 48px;
+      min-width: 34px;
+      min-height: 34px;
       background: transparent !important;
       border-radius: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 34px;
-      line-height: 1.1;
-      filter: drop-shadow(0 2px 5px rgba(15, 41, 38, 0.12));
+      font-size: 26px;
+      line-height: 1;
+      filter: drop-shadow(0 2px 4px rgba(15, 41, 38, 0.12));
       transition: transform 0.16s ease;
     }
     .svg-ico {
-      width: 42px;
-      height: 42px;
+      width: 32px;
+      height: 32px;
       display: block;
       flex-shrink: 0;
     }
     .tile-btn:hover .tile-icon {
       transform: scale(1.08);
     }
-    .tile-title { font-size: 15.5px; font-weight: 800; color: var(--secondary); line-height: 1.3; }
-    .tile-sub { font-size: 11.5px; color: var(--muted); font-weight: 600; line-height: 1.3; }
+    .tile-title { font-size: 14px; font-weight: 800; color: var(--secondary); line-height: 1.22; }
+    .tile-sub { font-size: 10.5px; color: var(--muted); font-weight: 600; line-height: 1.22; }
+    @media (min-width: 768px) {
+      .home-grid { grid-template-columns: repeat(3, 1fr); gap: 13px; }
+      .tile-btn { min-height: 108px; padding: 14px 12px; gap: 7px; border-radius: 15px; }
+      .svg-ico { width: 37px; height: 37px; }
+      .tile-title { font-size: 15px; }
+      .tile-sub { font-size: 11.5px; }
+    }
 
     /* Sub-Screen Top Back Bar */
     .sub-topbar {
@@ -252,38 +256,38 @@
       align-items: center;
       justify-content: space-between;
       background: #f7fcfa;
-      padding: 10px 14px;
-      border-radius: 12px;
+      padding: 7px 12px;
+      border-radius: 11px;
       border: 1px solid #c5e3d9;
-      margin-bottom: 12px;
+      margin-bottom: 9px;
       box-shadow: 0 1px 4px rgba(0,0,0,0.04);
     }
-    .sub-title { font-size: 16px; font-weight: 800; color: var(--primary-dark); display: flex; align-items: center; gap: 6px; }
+    .sub-title { font-size: 14.5px; font-weight: 800; color: var(--primary-dark); display: flex; align-items: center; gap: 6px; }
 
     /* Sub-Tabs inside a section (Icon Cards Grid) */
     .sub-pills {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
-      gap: 8px;
-      margin-bottom: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+      gap: 7px;
+      margin-bottom: 10px;
     }
     .sub-pill {
       background: #f7fcfa;
       border: 1.5px solid #b7dcd0;
       color: var(--secondary);
-      border-radius: 12px;
-      padding: 10px 8px;
-      font-size: 12.5px;
+      border-radius: 11px;
+      padding: 7px 6px;
+      font-size: 12px;
       font-weight: 800;
-      min-height: 62px;
+      min-height: 50px;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
       text-align: center;
-      line-height: 1.25;
+      line-height: 1.2;
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
     }
     .sub-pill .pill-ico {
-      font-size: 19px;
+      font-size: 16px;
       line-height: 1.1;
       display: block;
     }
