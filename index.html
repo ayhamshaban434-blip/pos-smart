@@ -1381,6 +1381,18 @@
             <div class="tile-sub">السيولة • الربحية • الدوران • الانكشاف</div>
           </button>
 
+          <button type="button" class="tile-btn" onclick="openSection('sec-partners', 'الشركاء وتوزيع الأرباح')">
+            <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <circle cx="16.5" cy="16" r="6" fill="#0f766e" fill-opacity="0.2" stroke="#0f766e" stroke-width="2.7"/>
+      <path d="M6.5 36.5C6.8 31 11 27.5 16.5 27.5C22 27.5 26.2 31 26.5 36.5" stroke="#0f766e" stroke-width="2.8" stroke-linecap="round"/>
+      <circle cx="32.5" cy="16.5" r="5.5" fill="#15803d" fill-opacity="0.2" stroke="#15803d" stroke-width="2.6"/>
+      <path d="M26 28.2C28 27.7 30.2 27.5 32.5 27.5C37.5 27.5 41.2 30.8 41.5 36.5" stroke="#15803d" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M19 39.5H29M24 35.5V43.5" stroke="#115e59" stroke-width="2.4" stroke-linecap="round"/>
+    </svg></div>
+            <div class="tile-title">الشركاء وتوزيع الأرباح</div>
+            <div class="tile-sub">رأس المال • الجاري • التوزيعات</div>
+          </button>
+
           <button type="button" class="tile-btn" onclick="openSection('sec-settings', 'الإعدادات')">
             <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <path d="M20.5 7H27.5L28.7 11.4C30.1 12 31.4 12.8 32.5 13.7L36.9 12.1L40.4 18.1L37 21.2C37.2 22 37.3 22.7 37.3 23.5C37.3 24.3 37.2 25 37 25.8L40.4 28.9L36.9 34.9L32.5 33.3C31.4 34.2 30.1 35 28.7 35.6L27.5 40H20.5L19.3 35.6C17.9 35 16.6 34.2 15.5 33.3L11.1 34.9L7.6 28.9L11 25.8C10.8 25 10.7 24.3 10.7 23.5C10.7 22.7 10.8 22 11 21.2L7.6 18.1L11.1 12.1L15.5 13.7C16.6 12.8 17.9 12 19.3 11.4L20.5 7Z" fill="#0f766e" fill-opacity="0.18" stroke="#115e59" stroke-width="2.6" stroke-linejoin="round"/>
@@ -3635,6 +3647,8 @@
                     <option value="opening">أرصدة افتتاحية</option>
                     <option value="fx_revaluation">إعادة تقييم العملة (FXR)</option>
                     <option value="closing">إقفال السنة</option>
+                    <option value="partner_distribution">توزيع الشركاء (DST)</option>
+                    <option value="partner_tx">حركات الشركاء (سحب/إيداع)</option>
                     <option value="reversal">قيود عكسية</option>
                   </select>
                   <button type="button" class="btn-outline btn-sm" onclick="fetchJournalEntries()">🔄 تحديث</button>
@@ -3707,6 +3721,307 @@
                 <tr><td colspan="7" class="text-muted" style="text-align:center;">اختر حساباً لعرض كشفه</td></tr>
               </tbody>
             </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SECTION 7: PARTNERS & PROFIT DISTRIBUTION (الشركاء وتوزيع الأرباح)
+      ========================================================== -->
+      <section id="sec-partners" class="sec-panel admin-only hidden">
+        <!-- Smart Pending FXR Alert -->
+        <div id="prt-fx-alert" class="hidden mb-2" style="background:#fef3c7;border:1.5px solid #d97706;color:#92400e;border-radius:12px;padding:10px 13px;font-size:13px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+          <span id="prt-fx-alert-text"></span>
+          <button type="button" class="btn-warning btn-sm" onclick="openSection('sec-reports','التسويات والإقفال');openReportSubPanel('rep-panel-adjusting','التسويات والافتتاحي والإقفال');switchAdjTab('adj-tab-fx-reval',document.getElementById('pill-fxr-tab'));">💱 تشغيل إعادة التقييم</button>
+        </div>
+
+        <!-- Top Executive Strip -->
+        <div class="grid grid-4 mb-2" style="gap:8px;">
+          <div class="stat-box">
+            <div class="stat-label">رأس المال الافتتاحي [31000]</div>
+            <div class="stat-val num" id="prt-sum-31000" style="font-size:16px;">$0.00</div>
+          </div>
+          <div class="stat-box" style="background:#dcfce7;border-color:#15803d;">
+            <div class="stat-label" style="color:#14532d;">الأرباح المدوّرة المتاحة [33000]</div>
+            <div class="stat-val num" id="prt-sum-33000" style="font-size:16px;color:#14532d;">$0.00</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">أرباح الفترة المفتوحة (غير مقفلة)</div>
+            <div class="stat-val num" id="prt-sum-unclosed" style="font-size:16px;">$0.00</div>
+          </div>
+          <div class="stat-box" style="background:#e0f2fe;border-color:#0284c7;">
+            <div class="stat-label" style="color:#0369a1;">السيولة النقدية المتوفرة</div>
+            <div class="stat-val num" id="prt-sum-cash" style="font-size:16px;color:#0369a1;">$0.00</div>
+          </div>
+        </div>
+
+        <!-- Sub-Tabs -->
+        <div class="sub-pills">
+          <button type="button" class="sub-pill active" id="pill-prt-cards" onclick="switchPartnerTab('prt-tab-cards', this)">
+            <span class="pill-ico">👥</span>الشركاء والأرصدة
+          </button>
+          <button type="button" class="sub-pill" id="pill-prt-tx" onclick="switchPartnerTab('prt-tab-tx', this)">
+            <span class="pill-ico">💵</span>سحب / إيداع شريك
+          </button>
+          <button type="button" class="sub-pill" id="pill-prt-dist" onclick="switchPartnerTab('prt-tab-dist', this)">
+            <span class="pill-ico">⚖️</span>توزيع الأرباح ورأس المال
+          </button>
+        </div>
+
+        <!-- TAB 1: Partner Cards, Balances & Ratio Management -->
+        <div id="prt-tab-cards" class="prt-sub-tab">
+          <div class="card">
+            <div class="card-title">
+              <span>👥 ملخص حسابات الشركاء (تقرأ مباشرةً من دفتر الأستاذ)</span>
+              <div class="flex items-center gap-1 flex-wrap">
+                <span class="badge badge-info" id="prt-share-sum-badge">مجموع النسب: 0%</span>
+                <button type="button" class="btn-outline btn-sm" onclick="fetchPartnersDashboard()">🔄 تحديث</button>
+                <button type="button" class="btn-secondary btn-sm" onclick="exportPartnersPdf()">📄 تصدير PDF</button>
+                <button type="button" class="btn-excel btn-sm" onclick="exportTableExcel('partners')">📥 تصدير Excel</button>
+              </div>
+            </div>
+
+            <div class="table-wrap mb-2">
+              <table>
+                <thead>
+                  <tr>
+                    <th>الشريك</th>
+                    <th>النسبة</th>
+                    <th>رأس المال [31xxx]</th>
+                    <th>الجاري والمسحوبات [32xxx]</th>
+                    <th>إجمالي حقوق الشريك</th>
+                    <th>نصيبه التقديري المفتوح</th>
+                    <th>كشف الحساب</th>
+                  </tr>
+                </thead>
+                <tbody id="prt-list-body">
+                  <tr><td colspan="7" class="text-muted" style="text-align:center;">لا يوجد شركاء مسجّلون بعد</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="flex gap-2 flex-wrap">
+              <button type="button" class="btn-outline btn-sm" onclick="toggleEditPartnerSharesBox()">✏️ تعديل النسب أو إيقاف شريك</button>
+            </div>
+          </div>
+
+          <!-- Edit Shares Box (Atomic 100% Validation + Retroactive Protection) -->
+          <div id="prt-edit-shares-card" class="card hidden" style="border:2px solid var(--primary);background:#f0fdfa;">
+            <div class="card-title">
+              <span>✏️ تعديل أسماء ونسب الشركاء (يجب أن يساوي مجموع الفعالين 100%)</span>
+              <button type="button" class="btn-outline btn-sm" onclick="toggleEditPartnerSharesBox(false)">إغلاق</button>
+            </div>
+            <div class="text-xs text-muted mb-2" style="background:#fef3c7;color:#92400e;padding:8px 10px;border-radius:8px;">
+              ⚠️ <strong>قاعدة محاسبية:</strong> قبل تعديل نسب الشراكة، يُنصح بإقفال الفترة وتوزيع أرباحها بالنسبة القديمة أولاً حتى لا يتأثر الشركاء بأثر رجعي. كما لا يمكن إيقاف شريك قبل تصفير رصيد رأس ماله وجاريه.
+            </div>
+            <div class="table-wrap mb-2">
+              <table style="min-width:480px;">
+                <thead>
+                  <tr><th>اسم الشريك</th><th>الهاتف</th><th>النسبة (%)</th><th>الحالة</th></tr>
+                </thead>
+                <tbody id="prt-edit-shares-body"></tbody>
+              </table>
+            </div>
+            <div class="grid grid-2 mb-2" style="align-items:end;">
+              <div>
+                <label>سبب تعديل النسب / التحديث (يُوثّق في سجل التدقيق)</label>
+                <input type="text" id="prt-edit-reason" placeholder="مثال: اتفاق جديد بتاريخ اليوم أو دخول شريك..." />
+              </div>
+              <div class="stat-box" style="padding:8px 12px;">
+                <div class="stat-label">مجموع نسب الشركاء الفعالين الآن</div>
+                <div class="stat-val num" id="prt-edit-live-sum" style="font-size:16px;">0%</div>
+              </div>
+            </div>
+            <button type="button" id="btn-save-partner-shares" class="btn-primary" style="width:100%;" onclick="submitPartnerSharesUpdate()">💾 اعتماد وحفظ النسب الجديدة</button>
+          </div>
+
+          <!-- Add New Partner Form -->
+          <div class="card">
+            <div class="card-title"><span>➕ فتح بطاقة شريك جديد (يُنشئ حساب رأس مال 31xxx وجاري 32xxx تلقائياً)</span></div>
+            <div class="grid grid-4 mb-2">
+              <div>
+                <label>اسم الشريك</label>
+                <input type="text" id="prt-new-name" placeholder="مثال: الشريك الأول..." />
+              </div>
+              <div>
+                <label>نسبة الشراكة (%)</label>
+                <input type="number" id="prt-new-share" step="any" min="0" max="100" placeholder="50" />
+              </div>
+              <div>
+                <label>رقم الهاتف (اختياري)</label>
+                <input type="text" id="prt-new-phone" dir="ltr" placeholder="09xx..." />
+              </div>
+              <div>
+                <label>ملاحظات (اختياري)</label>
+                <input type="text" id="prt-new-notes" placeholder="ملاحظات..." />
+              </div>
+            </div>
+            <button type="button" id="btn-create-partner" class="btn-primary" style="width:100%;" onclick="submitCreatePartner()">➕ إضافة الشريك وفتح حساباته في الشجرة</button>
+          </div>
+        </div>
+
+        <!-- TAB 2: Direct Partner Cash Transaction (Drawings / Funding / Capital Change) -->
+        <div id="prt-tab-tx" class="prt-sub-tab hidden">
+          <div class="card">
+            <div class="card-title">
+              <span>💵 تسجيل حركة مالية مع شريك (سحب • إيداع • رأس مال)</span>
+              <span class="badge badge-info">تُثبّت بالدولار بسعر صرف اليوم</span>
+            </div>
+            <div class="text-xs text-muted mb-2" style="background:#eaf5f1;padding:8px 11px;border-radius:10px;border:1px solid #c5e3d9;">
+              💡 أي سحب بالليرة السورية يُقيّد على جاري الشريك بقيمته الحقيقية بالدولار بسعر صرف يوم السحب (دون إعادة تقييم لاحقة) ضماناً للعدالة بين الشركاء. وعند الصرف من صندوق أي فرع يُوسّط النظام «جاري الفروع 11900» تلقائياً.
+            </div>
+            <div class="grid grid-3 mb-2">
+              <div>
+                <label>اختر الشريك</label>
+                <select id="prt-tx-partner"></select>
+              </div>
+              <div>
+                <label>نوع الحركة</label>
+                <select id="prt-tx-type" onchange="updatePartnerTxPreview()">
+                  <option value="draw_current">📤 سحب شخصي / صرف أرباح من جاري الشريك</option>
+                  <option value="fund_current">📥 إيداع تمويل نقدي في جاري الشريك</option>
+                  <option value="capital_increase">🏛️ زيادة رأس مال الشريك (نقداً)</option>
+                  <option value="capital_decrease">📉 تخفيض / سحب من رأس مال الشريك</option>
+                </select>
+              </div>
+              <div>
+                <label>الصندوق (الإدارة أو أي فرع)</label>
+                <select id="prt-tx-branch"></select>
+              </div>
+            </div>
+
+            <div class="grid grid-4 mb-2">
+              <div>
+                <label>التاريخ</label>
+                <input type="date" id="prt-tx-date" />
+              </div>
+              <div>
+                <label>عملة القبض / الصرف</label>
+                <select id="prt-tx-currency" onchange="updatePartnerTxPreview()">
+                  <option value="USD">دولار أمريكي (USD)</option>
+                  <option value="SYP">ليرة سورية (SYP)</option>
+                </select>
+              </div>
+              <div>
+                <label>المبلغ</label>
+                <input type="text" id="prt-tx-amount" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);updatePartnerTxPreview();" />
+              </div>
+              <div class="stat-box" style="padding:8px 10px;">
+                <div class="stat-label">المعادل المثبّت ($)</div>
+                <div class="stat-val num" id="prt-tx-usd-eq" style="font-size:15.5px;">$0.00</div>
+              </div>
+            </div>
+
+            <div class="mb-2">
+              <label>البيان / ملاحظات</label>
+              <input type="text" id="prt-tx-notes" placeholder="مثال: سحب شهري أو دفعة أرباح..." />
+            </div>
+
+            <button type="button" id="btn-post-prt-tx" class="btn-primary" style="width:100%;" onclick="submitPartnerTransaction()">✅ ترحيل قيد حركة الشريك</button>
+          </div>
+        </div>
+
+        <!-- TAB 3: Profit / Loss / Opening Capital Distribution + Audit History -->
+        <div id="prt-tab-dist" class="prt-sub-tab hidden">
+          <div class="card" style="border:1.5px solid var(--primary);">
+            <div class="card-title">
+              <span>⚖️ توزيع الأرباح / الخسائر [33000] أو رأس المال الافتتاحي [31000]</span>
+              <span class="badge badge-success">قيد مزدوج ذري متوازن 100%</span>
+            </div>
+
+            <div class="grid grid-3 mb-2">
+              <div>
+                <label>مصدر التوزيع</label>
+                <select id="prt-dist-type" onchange="onPartnerDistTypeChange()">
+                  <option value="profit_distribution">💰 توزيع أرباح / خسائر الفترة [33000 ← جاري الشركاء]</option>
+                  <option value="capital_allocation">🏛️ توزيع رأس المال الافتتاحي [31000 ← رأس مال الشركاء]</option>
+                </select>
+              </div>
+              <div>
+                <label>تاريخ قيد التوزيع</label>
+                <input type="date" id="prt-dist-date" />
+              </div>
+              <div>
+                <label>المبلغ المراد توزيعه ($ USD) — يدعم التوزيع الجزئي</label>
+                <div class="flex gap-1">
+                  <input type="text" id="prt-dist-amount" inputmode="decimal" dir="ltr" placeholder="0" oninput="formatLiveCommaInput(this);renderPartnerDistPreview();" />
+                  <button type="button" class="btn-outline btn-sm" onclick="fillFullDistAmount()">كامل المتاح</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-2 mb-2" style="gap:8px;">
+              <div class="stat-box" style="padding:8px 12px;">
+                <div class="stat-label" id="prt-dist-avail-lbl">الرصيد المتاح للتوزيع في [33000]</div>
+                <div class="stat-val num" id="prt-dist-avail-val" style="font-size:16px;">$0.00</div>
+              </div>
+              <div class="stat-box" style="padding:8px 12px;background:#e0f2fe;border-color:#0284c7;">
+                <div class="stat-label" style="color:#0369a1;">السيولة النقدية المتوفرة بالصناديق</div>
+                <div class="stat-val num" id="prt-dist-cash-val" style="font-size:16px;color:#0369a1;">$0.00</div>
+              </div>
+            </div>
+
+            <div id="prt-dist-liq-warn" class="hidden mb-2" style="background:#fef3c7;border:1.5px solid #d97706;color:#92400e;border-radius:10px;padding:9px 12px;font-size:12.5px;"></div>
+
+            <div class="mb-2">
+              <label>بيان قيد التوزيع</label>
+              <input type="text" id="prt-dist-notes" placeholder="مثال: توزيع أرباح الربع الأول 2026..." />
+            </div>
+
+            <!-- Live Allocation Preview Table -->
+            <div class="table-wrap mb-2">
+              <table style="min-width:440px;">
+                <thead>
+                  <tr><th>الشريك</th><th>النسبة المعتمدة</th><th>الحساب المستهدف</th><th>المبلغ الموزّع ($)</th></tr>
+                </thead>
+                <tbody id="prt-dist-preview-body">
+                  <tr><td colspan="4" class="text-muted" style="text-align:center;">أدخل مبلغاً لمعاينة حصة كل شريك</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <button type="button" id="btn-post-prt-dist" class="btn-primary" style="width:100%;" onclick="submitPartnerDistribution()">⚖️ اعتماد وترحيل قيد التوزيع</button>
+          </div>
+
+          <!-- Distributions Audit Log -->
+          <div class="card">
+            <div class="card-title">
+              <span>📜 سجل التوزيعات المعتمدة (بلقطة النسب التاريخية)</span>
+              <span class="text-xs text-muted">محمي بالإلغاء العكسي فقط</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>الرقم</th>
+                    <th>التاريخ</th>
+                    <th>النوع</th>
+                    <th>المبلغ ($)</th>
+                    <th>تفاصيل الحصص التاريخية</th>
+                    <th>الحالة</th>
+                    <th>إجراء</th>
+                  </tr>
+                </thead>
+                <tbody id="prt-dists-history-body">
+                  <tr><td colspan="7" class="text-muted" style="text-align:center;">لا توجد توزيعات مسجّلة بعد</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Share Changes Audit History -->
+          <div class="card">
+            <div class="card-title"><span>🛡️ سجل تدقيق تعديلات نسب الشراكة</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>التاريخ والوقت</th><th>النسب السابقة</th><th>النسب الجديدة</th><th>السبب</th></tr>
+                </thead>
+                <tbody id="prt-share-history-body">
+                  <tr><td colspan="4" class="text-muted" style="text-align:center;">لم يتم تعديل نسب الشراكة بعد</td></tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </section>
@@ -3882,6 +4197,7 @@
     let cachedIncomeStmt = null;
     let cachedBalanceSheet = null;
     let cachedFinancialAnalytics = null;
+    let cachedPartnersData = null;
     let cachedJournalEntries = [];
     let cachedCashboxStmt = null;
     let cachedPartyStmt = null;
@@ -4164,6 +4480,8 @@
       } else if (secId === 'sec-parties') {
         document.getElementById('parties-menu').classList.remove('hidden');
         document.getElementById('parties-detail-wrap').classList.add('hidden');
+      } else if (secId === 'sec-partners') {
+        fetchPartnersDashboard();
       } else if (secId === 'sec-reports') {
         if (userProfile?.role === 'admin') {
           document.getElementById('rep-admin-menu').classList.remove('hidden');
@@ -4514,7 +4832,7 @@
       history.replaceState({ view: 'home' }, '', '#home');
       history.pushState({ view: 'home' }, '', '#home');
       const todayIso = getLocalIsoDate(new Date().toISOString());
-      ['mfg-date', 'rep-date-from', 'rep-date-to', 'inv-report-date', 'adj-ent-date', 'opn-date', 'fxr-date', 'cls-date'].forEach(id => {
+      ['mfg-date', 'rep-date-from', 'rep-date-to', 'inv-report-date', 'adj-ent-date', 'opn-date', 'fxr-date', 'cls-date', 'prt-tx-date', 'prt-dist-date'].forEach(id => {
         const el = document.getElementById(id); if (el && !el.value) el.value = todayIso;
       });
 
@@ -4578,6 +4896,9 @@
         if (!document.getElementById('sec-reports').classList.contains('hidden')) {
           onReportsFilterChange();
         }
+        if (isAdmin && !document.getElementById('sec-partners').classList.contains('hidden')) {
+          fetchPartnersDashboard();
+        }
       } catch (err) {
         updateConnBadge(false);
         toast('تعذر تحديث البيانات من السحابة', 'error');
@@ -4631,6 +4952,7 @@
       setMandatory('trf-stock-to', '-- اختر المستودع المستلم (إلزامي) --', whOpts);
       setMandatory('adj-ent-branch', '-- اختر الفرع (إلزامي) --', brOpts);
       setMandatory('opn-branch', '-- اختر الفرع (إلزامي) --', brOpts);
+      setMandatory('prt-tx-branch', '-- اختر الصندوق (الإدارة أو فرع) --', brOpts);
 
       const invCashBr = document.getElementById('inv-cash-branch');
       if (invCashBr) {
@@ -7299,7 +7621,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
               <div>
                 <strong class="num" style="color:var(--primary-dark);">${je.doc_no}</strong>
-                <span class="badge badge-info">${({invoice:'فاتورة',voucher:'سند',transfer_send:'تحويل صادر',transfer_receive:'تحويل وارد',transfer_reject:'رفض تحويل',manufacturing:'تصنيع',stock_adjustment:'تسوية مخزنية',adjusting_entry:'قيد تسوية',opening:'رصيد افتتاحي',closing:'إقفال سنة',reversal:'قيد عكسي',fx_revaluation:'إعادة تقييم صرف'})[je.source_type] || je.source_type}</span>
+                <span class="badge badge-info">${({invoice:'فاتورة',voucher:'سند',transfer_send:'تحويل صادر',transfer_receive:'تحويل وارد',transfer_reject:'رفض تحويل',manufacturing:'تصنيع',stock_adjustment:'تسوية مخزنية',adjusting_entry:'قيد تسوية',opening:'رصيد افتتاحي',closing:'إقفال سنة',reversal:'قيد عكسي',fx_revaluation:'إعادة تقييم صرف',partner_distribution:'توزيع شركاء',partner_tx:'حركة شريك'})[je.source_type] || je.source_type}</span>
                 ${isRev ? '<span class="badge badge-danger">معكوس</span>' : '<span class="badge badge-success">مرحّل</span>'}
                 <span class="text-xs text-muted num">${je.entry_date}</span>
               </div>
@@ -7329,6 +7651,381 @@
       });
       if (error) { toast('خطأ: ' + error.message, 'error'); return; }
       toast('تم عكس القيد بنجاح', 'success'); await refreshAllData(); fetchJournalEntries();
+    }
+
+
+    // =========================================================================
+    // 5B. PARTNERS & PROFIT DISTRIBUTION MODULE (الشركاء وتوزيع الأرباح)
+    // =========================================================================
+    function switchPartnerTab(tabId, btn) {
+      document.querySelectorAll('#sec-partners .sub-pill').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('#sec-partners .prt-sub-tab').forEach(t => t.classList.add('hidden'));
+      if (btn) btn.classList.add('active');
+      document.getElementById(tabId)?.classList.remove('hidden');
+      if (tabId === 'prt-tab-dist') onPartnerDistTypeChange();
+      if (tabId === 'prt-tab-tx') updatePartnerTxPreview();
+    }
+
+    async function fetchPartnersDashboard() {
+      if (userProfile?.role !== 'admin') return;
+      const { data, error } = await sb.rpc('rpc_get_partners_dashboard');
+      if (error) { toast('خطأ في تحميل بيانات الشركاء: ' + error.message, 'error'); return; }
+      cachedPartnersData = data;
+      renderPartnersDashboard();
+    }
+
+    function renderPartnersDashboard() {
+      if (!cachedPartnersData) return;
+      const d = cachedPartnersData;
+      const cap31 = Number(d.capital_pool_31000_usd || 0);
+      const ret33 = Number(d.retained_earnings_33000_usd || 0);
+      const unclosed = Number(d.unclosed_profit_usd || 0);
+      const cashUsd = Number(d.total_cash_usd || 0);
+      const pendFx = Number(d.pending_fx_diff_usd || 0);
+      const shareSum = Number(d.active_share_sum_pct || 0);
+      const partners = d.partners || [];
+
+      document.getElementById('prt-sum-31000').textContent = `$${fmt(cap31, 2)}`;
+      const el33 = document.getElementById('prt-sum-33000');
+      el33.textContent = `${ret33 < 0 ? '-' : ''}$${fmt(Math.abs(ret33), 2)}`;
+      el33.style.color = ret33 >= 0 ? '#14532d' : '#b91c1c';
+      const elUnc = document.getElementById('prt-sum-unclosed');
+      elUnc.textContent = `${unclosed < 0 ? '-' : ''}$${fmt(Math.abs(unclosed), 2)}`;
+      elUnc.style.color = unclosed >= 0 ? '#15803d' : '#b91c1c';
+      document.getElementById('prt-sum-cash').textContent = `$${fmt(cashUsd, 2)}`;
+
+      // Pending FXR warning
+      const fxAlert = document.getElementById('prt-fx-alert');
+      if (Math.abs(pendFx) >= 0.05) {
+        fxAlert.classList.remove('hidden');
+        document.getElementById('prt-fx-alert-text').innerHTML = `⚠️ يوجد فرق إعادة تقييم غير مرحّل على أرصدة الليرة السورية (<strong class="num">${pendFx >= 0 ? '+' : '-'}$${fmt(Math.abs(pendFx), 2)}</strong>) — يُنصح بتشغيل إعادة التقييم قبل إقفال الفترة وتوزيع الأرباح.`;
+      } else {
+        fxAlert.classList.add('hidden');
+      }
+
+      // Share sum badge
+      const badge = document.getElementById('prt-share-sum-badge');
+      const isSumOk = partners.length > 0 && Math.abs(shareSum - 100) <= 0.001;
+      badge.textContent = `مجموع النسب الفعّالة: ${fmt(shareSum, 2)}% ${isSumOk ? '✓' : '⚠️'}`;
+      badge.className = isSumOk ? 'badge badge-success' : 'badge badge-danger';
+
+      // Partners Table
+      document.getElementById('prt-list-body').innerHTML = partners.map(p => {
+        const curUsd = Number(p.current_usd || 0);
+        const curLbl = Math.abs(curUsd) < 0.01 ? 'متوازن' : (curUsd > 0 ? 'له (مستحق)' : 'عليه (مسحوبات)');
+        const curColor = curUsd >= 0 ? '#15803d' : '#b91c1c';
+        const stBadge = p.is_active ? '' : ' <span class="badge badge-gray">موقوف</span>';
+        return `
+          <tr style="${p.is_active ? '' : 'opacity:0.6;'}">
+            <td><div class="font-bold">${escapeHtmlText(p.name)}${stBadge}</div>${p.phone ? `<div class="text-xs text-muted num">📞 ${escapeHtmlText(p.phone)}</div>` : ''}</td>
+            <td class="num font-bold">${fmt(p.share_pct, 2)}%</td>
+            <td class="num font-bold">$${fmt(p.capital_usd, 2)} <div class="text-xs text-muted">[${p.capital_code}]</div></td>
+            <td class="num font-bold" style="color:${curColor};">$${fmt(Math.abs(curUsd), 2)} <div class="text-xs text-muted">[${p.current_code}] ${curLbl}</div></td>
+            <td class="num font-bold" style="color:var(--primary-dark);">$${fmt(p.total_equity_usd, 2)}</td>
+            <td class="num">${p.is_active ? `${p.est_unclosed_share_usd < 0 ? '-' : ''}$${fmt(Math.abs(p.est_unclosed_share_usd), 2)}` : '—'}</td>
+            <td>
+              <div class="flex gap-1 flex-wrap">
+                <button type="button" class="btn-outline btn-sm" onclick="openPartnerAccountLedger(${p.current_account_id})">📒 الجاري</button>
+                <button type="button" class="btn-outline btn-sm" onclick="openPartnerAccountLedger(${p.capital_account_id})">🏛️ رأس المال</button>
+              </div>
+            </td>
+          </tr>`;
+      }).join('') || `<tr><td colspan="7" class="text-muted" style="text-align:center;">لا يوجد شركاء مسجّلون بعد — أضف بطاقة كل شريك من النموذج أدناه</td></tr>`;
+
+      // Populate partner dropdown for Tab 2 (Partner Tx)
+      const txSel = document.getElementById('prt-tx-partner');
+      if (txSel) {
+        const prev = txSel.value;
+        txSel.innerHTML = partners.length
+          ? partners.map(p => `<option value="${p.id}">${escapeHtmlText(p.name)} (${fmt(p.share_pct, 2)}%)</option>`).join('')
+          : `<option value="">أضف شريكاً أولاً</option>`;
+        if (prev && [...txSel.options].some(o => o.value === prev)) txSel.value = prev;
+      }
+
+      // Render Distributions History Table
+      const distLabels = {
+        profit_distribution: '<span class="badge badge-success">توزيع أرباح</span>',
+        loss_allocation: '<span class="badge badge-danger">توزيع خسائر</span>',
+        capital_allocation: '<span class="badge badge-info">توزيع رأس مال</span>'
+      };
+      document.getElementById('prt-dists-history-body').innerHTML = (d.distributions || []).map(x => {
+        const isRev = x.status === 'reversed';
+        const allocText = (x.allocations || []).map(a => `${escapeHtmlText(a.name)}: <strong>$${fmt(a.amount_usd, 2)}</strong> (${fmt(a.share_pct, 2)}%)`).join(' • ');
+        return `
+          <tr style="${isRev ? 'opacity:0.6;' : ''}">
+            <td class="num font-bold">${x.doc_no}</td>
+            <td class="num text-xs">${x.dist_date}</td>
+            <td>${distLabels[x.dist_type] || x.dist_type}</td>
+            <td class="num font-bold">$${fmt(x.total_amount_usd, 2)}</td>
+            <td class="text-xs">${allocText}${x.notes ? `<div class="text-muted">${escapeHtmlText(x.notes)}</div>` : ''}</td>
+            <td>${isRev ? `<span class="badge badge-danger">ملغى عكسياً</span>` : `<span class="badge badge-success">مرحّل</span>`}</td>
+            <td>${isRev ? '—' : `<button type="button" class="btn-danger btn-sm" onclick="reversePartnerDistribution(${x.id}, '${x.doc_no}', '${x.dist_date}')">↩️ إلغاء عكسي</button>`}</td>
+          </tr>`;
+      }).join('') || `<tr><td colspan="7" class="text-muted" style="text-align:center;">لا توجد توزيعات مسجّلة بعد</td></tr>`;
+
+      // Render Share Change History Table
+      const fmtSnap = (arr) => (arr || []).map(s => `${escapeHtmlText(s.name)} (${fmt(s.share_pct, 2)}%${s.is_active ? '' : ' موقوف'})`).join(' • ') || '—';
+      document.getElementById('prt-share-history-body').innerHTML = (d.share_history || []).map(h => `
+        <tr>
+          <td class="num text-xs">${formatStmtDateTime(h.changed_at)}</td>
+          <td class="text-xs">${fmtSnap(h.old_snapshot)}</td>
+          <td class="text-xs font-bold">${fmtSnap(h.new_snapshot)}</td>
+          <td class="text-xs">${escapeHtmlText(h.reason || '—')}</td>
+        </tr>`).join('') || `<tr><td colspan="4" class="text-muted" style="text-align:center;">لم يتم تعديل نسب الشراكة بعد</td></tr>`;
+
+      onPartnerDistTypeChange();
+      updatePartnerTxPreview();
+    }
+
+    function openPartnerAccountLedger(accountId) {
+      openSection('sec-reports', 'المحاسبة والتقارير');
+      openAccountStatementPanel(accountId);
+    }
+
+    async function submitCreatePartner() {
+      const name = document.getElementById('prt-new-name').value.trim();
+      const share = Number(document.getElementById('prt-new-share').value);
+      if (!name) { toast('أدخل اسم الشريك', 'error'); return; }
+      if (!Number.isFinite(share) || share < 0 || share > 100) { toast('أدخل نسبة شراكة صحيحة بين 0 و 100', 'error'); return; }
+      const btn = document.getElementById('btn-create-partner'); btn.disabled = true;
+      const { data, error } = await sb.rpc('rpc_create_partner', {
+        p_name: name,
+        p_share_pct: share,
+        p_phone: document.getElementById('prt-new-phone').value.trim() || null,
+        p_notes: document.getElementById('prt-new-notes').value.trim() || null
+      });
+      btn.disabled = false;
+      if (error) { toast('خطأ: ' + error.message, 'error'); return; }
+      toast(`تمت إضافة الشريك «${data.name}» وفتح حسابيه [${data.capital_code}] و[${data.current_code}] بنجاح!`, 'success');
+      ['prt-new-name', 'prt-new-share', 'prt-new-phone', 'prt-new-notes'].forEach(id => document.getElementById(id).value = '');
+      await refreshAllData();
+      fetchPartnersDashboard();
+    }
+
+    function toggleEditPartnerSharesBox(forceShow = null) {
+      const card = document.getElementById('prt-edit-shares-card');
+      const show = forceShow === null ? card.classList.contains('hidden') : forceShow;
+      card.classList.toggle('hidden', !show);
+      if (!show || !cachedPartnersData) return;
+      const partners = cachedPartnersData.partners || [];
+      document.getElementById('prt-edit-shares-body').innerHTML = partners.map(p => `
+        <tr data-pid="${p.id}">
+          <td><input type="text" class="prt-ed-name" value="${escapeHtmlText(p.name)}" style="min-height:38px;" /></td>
+          <td><input type="text" class="prt-ed-phone" dir="ltr" value="${escapeHtmlText(p.phone || '')}" style="min-height:38px;" /></td>
+          <td><input type="number" class="prt-ed-share" step="any" min="0" max="100" value="${p.share_pct}" oninput="recalcEditPartnerSharesSum()" style="min-height:38px;" /></td>
+          <td>
+            <select class="prt-ed-active" onchange="recalcEditPartnerSharesSum()" style="min-height:38px;">
+              <option value="true" ${p.is_active ? 'selected' : ''}>فعّال</option>
+              <option value="false" ${!p.is_active ? 'selected' : ''}>موقوف (تخارج)</option>
+            </select>
+          </td>
+        </tr>`).join('');
+      recalcEditPartnerSharesSum();
+    }
+
+    function recalcEditPartnerSharesSum() {
+      let sum = 0;
+      document.querySelectorAll('#prt-edit-shares-body tr').forEach(tr => {
+        const isAct = tr.querySelector('.prt-ed-active').value === 'true';
+        const shEl = tr.querySelector('.prt-ed-share');
+        if (!isAct) { shEl.value = 0; shEl.disabled = true; }
+        else { shEl.disabled = false; sum += Number(shEl.value || 0); }
+      });
+      const el = document.getElementById('prt-edit-live-sum');
+      el.textContent = `${fmt(sum, 2)}% ${Math.abs(sum - 100) <= 0.001 ? '✓' : '⚠️'}`;
+      el.style.color = Math.abs(sum - 100) <= 0.001 ? '#15803d' : '#b91c1c';
+    }
+
+    async function submitPartnerSharesUpdate(forceOpen = false) {
+      const payload = [];
+      document.querySelectorAll('#prt-edit-shares-body tr').forEach(tr => {
+        payload.push({
+          id: Number(tr.dataset.pid),
+          name: tr.querySelector('.prt-ed-name').value.trim(),
+          phone: tr.querySelector('.prt-ed-phone').value.trim(),
+          share_pct: Number(tr.querySelector('.prt-ed-share').value || 0),
+          is_active: tr.querySelector('.prt-ed-active').value === 'true'
+        });
+      });
+      if (!payload.length) return;
+      const reason = document.getElementById('prt-edit-reason').value.trim() || null;
+      const btn = document.getElementById('btn-save-partner-shares'); btn.disabled = true;
+      const { error } = await sb.rpc('rpc_update_partner_shares', {
+        p_partners: payload, p_reason: reason, p_force_with_open_profit: forceOpen
+      });
+      btn.disabled = false;
+      if (error) {
+        if (!forceOpen && String(error.message || '').includes('OPEN_PROFIT_WARNING:')) {
+          const cleanMsg = error.message.replace('OPEN_PROFIT_WARNING:', '').trim();
+          const ok = await uiConfirm(cleanMsg + ' — هل تريد المتابعة وتعديل النسب رغم وجود أرباح مفتوحة؟', 'تحذير محاسبي هام (المحذور الأول)', 'نعم، عدّل النسب على مسؤوليتي');
+          if (ok) return submitPartnerSharesUpdate(true);
+          return;
+        }
+        toast('خطأ: ' + error.message, 'error');
+        return;
+      }
+      toast('تم اعتماد وتحديث نسب الشركاء وتوثيقها في سجل التدقيق بنجاح!', 'success');
+      document.getElementById('prt-edit-reason').value = '';
+      toggleEditPartnerSharesBox(false);
+      await refreshAllData();
+      fetchPartnersDashboard();
+    }
+
+    function updatePartnerTxPreview() {
+      const curr = document.getElementById('prt-tx-currency')?.value || 'USD';
+      const amt = parseFormattedNum(document.getElementById('prt-tx-amount')?.value);
+      const rate = Math.max(1, Number(state.settings.exchange_rate || 15000));
+      const usd = curr === 'USD' ? amt : (amt / rate);
+      const el = document.getElementById('prt-tx-usd-eq');
+      if (el) el.textContent = `$${fmt(usd, 2)}`;
+    }
+
+    async function submitPartnerTransaction() {
+      const pid = Number(document.getElementById('prt-tx-partner').value || 0);
+      const brId = Number(document.getElementById('prt-tx-branch').value || 0);
+      const amt = parseFormattedNum(document.getElementById('prt-tx-amount').value);
+      if (!pid || !brId || amt <= 0) { toast('اختر الشريك والصندوق وأدخل مبلغاً صحيحاً', 'error'); return; }
+      const btn = document.getElementById('btn-post-prt-tx'); btn.disabled = true;
+      const { data, error } = await sb.rpc('rpc_post_partner_transaction', {
+        p_partner_id: pid,
+        p_tx_type: document.getElementById('prt-tx-type').value,
+        p_branch_id: brId,
+        p_currency: document.getElementById('prt-tx-currency').value,
+        p_amount: amt,
+        p_notes: document.getElementById('prt-tx-notes').value.trim() || null,
+        p_tx_date: document.getElementById('prt-tx-date').value || getLocalIsoDate(new Date().toISOString())
+      });
+      btn.disabled = false;
+      if (error) { toast('خطأ: ' + error.message, 'error'); return; }
+      toast(`تم ترحيل قيد حركة الشريك (${data.journal_doc_no} — $${fmt(data.amount_usd, 2)}) بنجاح!`, 'success');
+      document.getElementById('prt-tx-amount').value = '';
+      document.getElementById('prt-tx-notes').value = '';
+      updatePartnerTxPreview();
+      await refreshAllData();
+      fetchPartnersDashboard();
+    }
+
+    function onPartnerDistTypeChange() {
+      if (!cachedPartnersData) return;
+      const dtype = document.getElementById('prt-dist-type')?.value || 'profit_distribution';
+      const avail = dtype === 'capital_allocation'
+        ? Number(cachedPartnersData.capital_pool_31000_usd || 0)
+        : Number(cachedPartnersData.retained_earnings_33000_usd || 0);
+      const cashUsd = Number(cachedPartnersData.total_cash_usd || 0);
+      document.getElementById('prt-dist-avail-lbl').textContent = dtype === 'capital_allocation'
+        ? 'الرصيد المتاح للتوزيع في [31000] رأس المال الافتتاحي'
+        : (avail < 0 ? 'صافي الخسارة المدوّرة في [33000]' : 'الأرباح المدوّرة المتاحة للتوزيع في [33000]');
+      const valEl = document.getElementById('prt-dist-avail-val');
+      valEl.textContent = `${avail < 0 ? '-' : ''}$${fmt(Math.abs(avail), 2)}`;
+      valEl.style.color = avail >= 0 ? '#14532d' : '#b91c1c';
+      document.getElementById('prt-dist-cash-val').textContent = `$${fmt(cashUsd, 2)}`;
+      renderPartnerDistPreview();
+    }
+
+    function fillFullDistAmount() {
+      if (!cachedPartnersData) return;
+      const dtype = document.getElementById('prt-dist-type').value;
+      const avail = Math.abs(dtype === 'capital_allocation'
+        ? Number(cachedPartnersData.capital_pool_31000_usd || 0)
+        : Number(cachedPartnersData.retained_earnings_33000_usd || 0));
+      document.getElementById('prt-dist-amount').value = avail > 0 ? formatNumForInput(avail, 2) : '';
+      renderPartnerDistPreview();
+    }
+
+    function renderPartnerDistPreview() {
+      const tbody = document.getElementById('prt-dist-preview-body');
+      const warnBox = document.getElementById('prt-dist-liq-warn');
+      if (!tbody || !cachedPartnersData) return;
+      const dtype = document.getElementById('prt-dist-type').value;
+      const amt = parseFormattedNum(document.getElementById('prt-dist-amount').value);
+      const activePartners = (cachedPartnersData.partners || []).filter(p => p.is_active && Number(p.share_pct) > 0);
+      const cashUsd = Number(cachedPartnersData.total_cash_usd || 0);
+      const ret33 = Number(cachedPartnersData.retained_earnings_33000_usd || 0);
+
+      if (dtype === 'profit_distribution' && ret33 > 0 && amt > cashUsd + 0.01) {
+        warnBox.textContent = `💡 تنبيه السيولة (المحذور الرابع): المبلغ المُراد توزيعه ($${fmt(amt, 2)}) يتجاوز السيولة النقدية الجاهزة حالياً ($${fmt(cashUsd, 2)}). يُمكن ترحيله في «جاري الشركاء» الآن، ولكن يُنصح بعدم سحبه نقداً بالكامل حتى لا تتأثر سيولة المشتريات.`;
+        warnBox.classList.remove('hidden');
+      } else {
+        warnBox.classList.add('hidden');
+      }
+
+      if (!activePartners.length || amt <= 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="text-muted" style="text-align:center;">أدخل مبلغاً لمعاينة حصة كل شريك</td></tr>`;
+        return;
+      }
+
+      let allocated = 0;
+      tbody.innerHTML = activePartners.map((p, idx) => {
+        const pAmt = idx === activePartners.length - 1
+          ? Number((amt - allocated).toFixed(4))
+          : Number((amt * (Number(p.share_pct) / 100)).toFixed(4));
+        if (idx < activePartners.length - 1) allocated = Number((allocated + pAmt).toFixed(4));
+        const targetLbl = dtype === 'capital_allocation' ? `[${p.capital_code}] رأس مال الشريك` : `[${p.current_code}] جاري الشريك`;
+        return `
+          <tr>
+            <td class="font-bold">${escapeHtmlText(p.name)}</td>
+            <td class="num font-bold">${fmt(p.share_pct, 2)}%</td>
+            <td class="text-xs">${targetLbl}</td>
+            <td class="num font-bold" style="color:var(--primary-dark);">$${fmt(pAmt, 2)}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    async function submitPartnerDistribution() {
+      const dtype = document.getElementById('prt-dist-type').value;
+      const amt = parseFormattedNum(document.getElementById('prt-dist-amount').value);
+      if (amt <= 0) { toast('أدخل مبلغاً صحيحاً للتوزيع', 'error'); return; }
+      const ok = await uiConfirm(`سيتم ترحيل قيد مزدوج لتوزيع $${fmt(amt, 2)} على الشركاء حسب نسبهم المعتمدة. هل أنت متأكد؟`, 'تأكيد قيد التوزيع', 'اعتماد وترحيل');
+      if (!ok) return;
+      const btn = document.getElementById('btn-post-prt-dist'); btn.disabled = true;
+      const { data, error } = await sb.rpc('rpc_distribute_partner_amount', {
+        p_dist_type: dtype,
+        p_amount_usd: amt,
+        p_dist_date: document.getElementById('prt-dist-date').value || getLocalIsoDate(new Date().toISOString()),
+        p_notes: document.getElementById('prt-dist-notes').value.trim() || null
+      });
+      btn.disabled = false;
+      if (error) { toast('خطأ: ' + error.message, 'error'); return; }
+      toast(`تم ترحيل التوزيع ${data.doc_no} وتوليد القيد ${data.journal_doc_no} بنجاح!`, 'success');
+      document.getElementById('prt-dist-amount').value = '';
+      document.getElementById('prt-dist-notes').value = '';
+      await refreshAllData();
+      fetchPartnersDashboard();
+    }
+
+    async function reversePartnerDistribution(distId, docNo, distDate) {
+      const res = await uiPromptReversal(`إلغاء عكسي لقيد التوزيع ${docNo}:`, 'إلغاء توزيع شركاء', distDate || '');
+      if (!res) return;
+      const { error } = await sb.rpc('rpc_reverse_partner_distribution', {
+        p_dist_id: distId,
+        p_reason: typeof res === 'string' ? res : res.reason,
+        p_reversal_date: typeof res === 'string' ? null : res.date
+      });
+      if (error) { toast('خطأ: ' + error.message, 'error'); return; }
+      toast('تم إلغاء قيد التوزيع بالقيد العكسي بنجاح', 'success');
+      await refreshAllData();
+      fetchPartnersDashboard();
+    }
+
+    function exportPartnersPdf() {
+      if (!cachedPartnersData) { toast('لا توجد بيانات للتصدير', 'error'); return; }
+      const d = cachedPartnersData;
+      const rowsHtml = (d.partners || []).map((p, i) => {
+        const curLbl = Math.abs(p.current_usd) < 0.01 ? 'متوازن' : (p.current_usd > 0 ? 'له' : 'عليه');
+        return `<tr><td class="center num">${i + 1}</td><td class="bold">${escapeHtmlText(p.name)}</td><td class="num bold">${fmt(p.share_pct, 2)}%</td><td class="num">$${fmt(p.capital_usd, 2)}</td><td class="num bold">$${fmt(Math.abs(p.current_usd), 2)} (${curLbl})</td><td class="num bold">$${fmt(p.total_equity_usd, 2)}</td></tr>`;
+      }).join('');
+      openStyledPrintPdf({
+        reportTitle: 'تقرير حصص وأرصدة الشركاء',
+        metaItems: [{ label: 'مجموع النسب الفعّالة', value: `${fmt(d.active_share_sum_pct, 2)}%` }, { label: 'سعر الصرف', value: `${fmt(d.exchange_rate, 0)} ل.س` }],
+        summaryBoxes: [
+          { label: 'الأرباح المدوّرة [33000]', value: `$${fmt(d.retained_earnings_33000_usd, 2)}`, num: true },
+          { label: 'الأرباح المفتوحة', value: `$${fmt(d.unclosed_profit_usd, 2)}`, num: true },
+          { label: 'السيولة المتوفرة', value: `$${fmt(d.total_cash_usd, 2)}`, num: true, accent: true }
+        ],
+        headers: ['#', 'الشريك', 'النسبة', 'رأس المال ($)', 'الجاري والمسحوبات ($)', 'إجمالي حقوق الشريك ($)'],
+        rowsHtml,
+        footerNote: 'تقرير حصص الشركاء مطابق لدفتر الأستاذ — ' + getCompanyName()
+      });
     }
 
     // PDF Exports for Summary, Income, Balance Sheet (T-Account), Expenses
@@ -7456,6 +8153,13 @@
         downloadSheet(state.mfgOrders.map(o => ({ 'الرقم': o.doc_no, 'التاريخ': o.doc_date, 'الفرع': getBranchName(o.branch_id), 'المنتج': getItemName(o.output_item_id), 'الكمية': o.output_qty, 'تكلفة الوحدة ($)': o.unit_cost_usd, 'الإجمالي ($)': o.total_cost_usd })), 'التصنيع', 'سجل_التصنيع');
       } else if (kind === 'branches') {
         downloadSheet(state.branches.map(b => ({ 'الرمز': b.code, 'الفرع': b.name, 'صندوق الليرة': state.cashboxes.find(c => c.branch_id === b.id && c.currency === 'SYP')?.balance || 0, 'صندوق الدولار': state.cashboxes.find(c => c.branch_id === b.id && c.currency === 'USD')?.balance || 0 })), 'الفروع', 'أرصدة_الفروع');
+      } else if (kind === 'partners' && cachedPartnersData) {
+        downloadSheet((cachedPartnersData.partners || []).map(p => ({
+          'الشريك': p.name, 'الهاتف': p.phone || '', 'النسبة (%)': p.share_pct,
+          'رمز رأس المال': p.capital_code, 'رأس المال ($)': p.capital_usd,
+          'رمز الجاري': p.current_code, 'الجاري والمسحوبات ($)': p.current_usd,
+          'إجمالي الحقوق ($)': p.total_equity_usd, 'الحالة': p.is_active ? 'فعال' : 'موقوف'
+        })), 'الشركاء', 'حسابات_الشركاء');
       } else if (kind === 'parties') {
         downloadSheet(state.parties.map(p => { const b = state.partyBalances.get(Number(p.id)); return { 'الاسم': p.name, 'النوع': p.party_type, 'العملة': p.currency, 'الرصيد': b?.balance_native || 0, 'المعادل ($)': b?.balance_usd || 0 }; }), 'الحسابات', 'الزبائن_والموردون');
       } else if (kind === 'party_statement' && cachedPartyStmt) {
