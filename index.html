@@ -1144,6 +1144,17 @@
             <div class="tile-sub">تصنيع • تحويل مستودع • جرد</div>
           </button>
 
+          <button type="button" class="tile-btn" onclick="openSection('sec-parties', 'الزبائن')">
+            <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <circle cx="19" cy="17" r="6.5" fill="#0f766e" fill-opacity="0.2" stroke="#0f766e" stroke-width="2.8"/>
+      <path d="M7 38C7 32.2 12.2 28 19 28C25.8 28 31 32.2 31 38" stroke="#0f766e" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="35.5" cy="21" r="6.5" fill="#15803d" fill-opacity="0.18" stroke="#15803d" stroke-width="2.4"/>
+      <path d="M35.5 18V24M32.5 21H38.5" stroke="#15803d" stroke-width="2.4" stroke-linecap="round"/>
+    </svg></div>
+            <div class="tile-title">الزبائن</div>
+            <div class="tile-sub">إضافة زبون • دليل الزبائن • كشف حساب</div>
+          </button>
+
           <button type="button" class="tile-btn" onclick="openSection('sec-reports', 'الكشوفات والتقارير')">
             <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <path d="M8 40H40" stroke="#115e59" stroke-width="3" stroke-linecap="round"/>
@@ -1153,7 +1164,7 @@
       <path d="M12 20L23 13L34 8M29 8H34V13" stroke="#15803d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
     </svg></div>
             <div class="tile-title">الكشوفات</div>
-            <div class="tile-sub">ملخص اليوم • حسابات • فواتير</div>
+            <div class="tile-sub">ملخص اليوم • مبيعات الفرع</div>
           </button>
         </div>
 
@@ -2624,10 +2635,12 @@
         <div id="parties-menu" class="home-grid">
           <button type="button" class="tile-btn" onclick="openPartiesSubPanel('parties-cards-panel')">
             <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <rect x="7" y="10" width="34" height="28" rx="5" fill="#0f766e" fill-opacity="0.16" stroke="#0f766e" stroke-width="2.8"/>
-      <circle cx="18" cy="21" r="4.5" fill="#15803d" fill-opacity="0.25" stroke="#15803d" stroke-width="2.4"/>
-      <path d="M12 31C12.8 28 15.1 26.5 18 26.5C20.9 26.5 23.2 28 24 31" stroke="#15803d" stroke-width="2.4" stroke-linecap="round"/>
-      <path d="M27 19H36M27 25H34M27 31H33" stroke="#115e59" stroke-width="2.5" stroke-linecap="round"/>
+      <rect x="6" y="11" width="32" height="27" rx="5" fill="#0f766e" fill-opacity="0.16" stroke="#0f766e" stroke-width="2.8"/>
+      <circle cx="17" cy="22" r="4.3" fill="#15803d" fill-opacity="0.25" stroke="#15803d" stroke-width="2.4"/>
+      <path d="M11.5 32C12.3 29.2 14.4 27.6 17 27.6C19.6 27.6 21.7 29.2 22.5 32" stroke="#15803d" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M25.5 21H33M25.5 27H32" stroke="#115e59" stroke-width="2.4" stroke-linecap="round"/>
+      <circle cx="37.5" cy="13.5" r="7" fill="#f2faf7" stroke="#15803d" stroke-width="2.4"/>
+      <path d="M37.5 10.5V16.5M34.5 13.5H40.5" stroke="#15803d" stroke-width="2.4" stroke-linecap="round"/>
     </svg></div>
             <div class="tile-title" id="parties-tile-cards-title">فتح البطاقة والدليل</div>
             <div class="tile-sub" id="parties-tile-cards-sub">إضافة وتعديل الحسابات والأرصدة الفعلية</div>
@@ -2652,29 +2665,32 @@
           </div>
 
           <div id="parties-cards-panel" class="sub-panel hidden">
-            <div class="card admin-or-purch">
+            <div class="card" id="party-form-card">
               <div class="card-title">
                 <span id="party-form-title">➕ إضافة زبون أو مورد جديد</span>
                 <button type="button" id="btn-party-reset" class="btn-outline btn-sm hidden" onclick="resetPartyForm()">جديد / إلغاء التعديل</button>
               </div>
               <input type="hidden" id="party-edit-id" value="" />
+              <div id="party-branch-badge-wrap" class="hidden mb-2" style="background:#eaf5f1;padding:8px 11px;border-radius:10px;border:1px solid #b7dcd0;font-size:12.5px;color:#115e59;font-weight:700;">
+                🏪 يُضاف الزبون تلقائياً على فرعك فقط • العملة: ليرة سورية (SYP) • إضافة فقط (التعديل والحذف للمحاسب الرئيسي)
+              </div>
               <div class="grid grid-4 mb-2">
-                <div>
+                <div id="party-type-wrap">
                   <label>النوع</label>
-                  <select id="party-type" onchange="onPartyTypeChange()">
+                  <select id="party-type" onchange="onPartyTypeChange();schedulePartyDuplicateCheck();">
                     <option value="customer">زبون (ليرة سورية SYP)</option>
                     <option value="supplier">مورد</option>
                   </select>
                 </div>
                 <div>
-                  <label>الاسم</label>
-                  <input type="text" id="party-name" placeholder="اسم الزبون أو المورد" />
+                  <label id="party-name-label">الاسم</label>
+                  <input type="text" id="party-name" placeholder="اسم الزبون أو المورد" oninput="schedulePartyDuplicateCheck()" />
                 </div>
                 <div>
-                  <label>الهاتف (اختياري)</label>
-                  <input type="text" id="party-phone" dir="ltr" placeholder="09xx..." />
+                  <label id="party-phone-label">الهاتف (اختياري — يُفحص لمنع التكرار)</label>
+                  <input type="text" id="party-phone" dir="ltr" placeholder="09xx..." oninput="schedulePartyDuplicateCheck()" />
                 </div>
-                <div>
+                <div id="party-currency-wrap">
                   <label>العملة</label>
                   <select id="party-currency">
                     <option value="SYP">ليرة سورية (SYP)</option>
@@ -2682,9 +2698,9 @@
                   </select>
                 </div>
               </div>
-              <div class="grid grid-2 mb-2">
-                <div>
-                  <label>الفرع (اختياري)</label>
+              <div id="party-branch-row" class="grid grid-2 mb-2">
+                <div id="party-branch-wrap">
+                  <label>الفرع (اتركه فارغاً ليكون مشتركاً لكل الفروع)</label>
                   <select id="party-branch"></select>
                 </div>
                 <div class="admin-only" style="display:flex;align-items:flex-end;">
@@ -2693,6 +2709,7 @@
                   </div>
                 </div>
               </div>
+              <div id="party-dup-warning" class="hidden mb-2" style="border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.6;"></div>
               <div class="flex gap-2">
                 <button type="button" id="btn-save-party" class="btn-primary" onclick="saveParty()">💾 حفظ البطاقة</button>
               </div>
@@ -2700,7 +2717,7 @@
 
             <div class="card">
               <div class="card-title">
-                <span>دليل الزبائن والموردين (بالأرصدة الفعلية)</span>
+                <span id="parties-list-heading">دليل الزبائن والموردين (بالأرصدة الفعلية)</span>
                 <div class="flex gap-1">
                   <button type="button" class="btn-outline btn-sm" onclick="fetchPartyBalances()">🔄 تحديث الأرصدة</button>
                   <button type="button" class="btn-excel btn-sm admin-only" onclick="exportTableExcel('parties')">📥 تصدير Excel</button>
@@ -4044,15 +4061,16 @@
 
     function openPartiesSubPanel(panelId) {
       const isPurch = userProfile?.role === 'purchasing';
+      const isBranch = userProfile?.role === 'branch';
       document.getElementById('parties-menu').classList.add('hidden');
       document.getElementById('parties-detail-wrap').classList.remove('hidden');
       document.querySelectorAll('#sec-parties .sub-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById(panelId).classList.remove('hidden');
       document.getElementById('parties-detail-title').textContent =
         panelId === 'parties-statement-panel'
-          ? (isPurch ? 'كشف حساب مورد' : 'كشف حساب زبون أو مورد')
-          : (isPurch ? 'فتح بطاقة مورد والدليل' : 'البطاقات والدليل');
-      if (panelId === 'parties-cards-panel') fetchPartyBalances();
+          ? (isBranch ? 'كشف حساب زبائن' : (isPurch ? 'كشف حساب مورد' : 'كشف حساب زبون أو مورد'))
+          : (isBranch ? 'إضافة زبون ودليل الزبائن' : (isPurch ? 'إضافة مورد ودليل الموردين' : 'فتح البطاقة والدليل'));
+      if (panelId === 'parties-cards-panel') { hidePartyDupWarning(); fetchPartyBalances(); }
       if (panelId === 'parties-statement-panel') { filterRepParties(false); fetchPartyStatement(); }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -4273,9 +4291,39 @@
 
       const psCard = document.getElementById('party-statement-card');
       const psSlot = document.getElementById('parties-statement-slot');
-      if (psCard && psSlot && (isAdmin || isPurch)) psSlot.appendChild(psCard);
+      if (psCard && psSlot) psSlot.appendChild(psCard);
 
-      if (isPurch) {
+      if (isBranch) {
+        document.getElementById('parties-tile-cards-title').textContent = 'إضافة زبون ودليل الزبائن';
+        document.getElementById('parties-tile-cards-sub').textContent = 'فتح بطاقة زبون للفرع • عرض الأرصدة';
+        document.getElementById('parties-tile-stmt-title').textContent = 'كشف حساب زبائن';
+        document.getElementById('parties-tile-stmt-sub').textContent = 'كشف حساب تفصيلي للزبون والرصيد المدوّر';
+        document.getElementById('party-form-title').textContent = '➕ إضافة زبون جديد للفرع';
+        document.getElementById('party-name-label').textContent = 'اسم الزبون';
+        document.getElementById('party-name').placeholder = 'الاسم الكامل للزبون...';
+        document.getElementById('party-phone-label').textContent = 'رقم الهاتف (إلزامي لمنع التكرار)';
+        document.getElementById('btn-save-party').textContent = '💾 إضافة الزبون';
+        document.getElementById('party-branch-badge-wrap').classList.remove('hidden');
+        document.getElementById('party-type-wrap').classList.add('hidden');
+        document.getElementById('party-currency-wrap').classList.add('hidden');
+        document.getElementById('party-branch-row').classList.add('hidden');
+        const ptEl = document.getElementById('party-type'); if (ptEl) { ptEl.value = 'customer'; ptEl.disabled = true; onPartyTypeChange(); }
+        document.getElementById('parties-list-heading').textContent = 'دليل زبائن الفرع والزبائن المشتركين';
+        document.getElementById('parties-table-search').placeholder = '🔍 ابحث عن زبون بالاسم أو رقم الهاتف...';
+        const pfEl = document.getElementById('parties-table-filter'); if (pfEl) { pfEl.value = 'customer'; pfEl.classList.add('hidden'); }
+        document.getElementById('party-stmt-card-title').textContent = '👤 كشف حساب زبون';
+        document.getElementById('rep-party-label').textContent = 'اختر الزبون لعرض حركاته';
+        document.getElementById('rep-party-search').placeholder = '🔍 ابحث عن زبون بالاسم أو رقم الهاتف...';
+      } else if (isPurch) {
+        document.getElementById('parties-tile-cards-title').textContent = 'إضافة مورد ودليل الموردين';
+        document.getElementById('parties-tile-cards-sub').textContent = 'فتح بطاقة مورد • عرض الأرصدة الفعلية';
+        document.getElementById('parties-tile-stmt-title').textContent = 'كشف حساب مورد';
+        document.getElementById('parties-tile-stmt-sub').textContent = 'كشف حركة المورد والرصيد المدوّر';
+        document.getElementById('party-form-title').textContent = '➕ إضافة مورد جديد';
+        document.getElementById('parties-list-heading').textContent = 'دليل الموردين (بالأرصدة الفعلية)';
+        document.getElementById('party-stmt-card-title').textContent = '👤 كشف حساب مورد';
+        document.getElementById('rep-party-label').textContent = 'اختر المورد لعرض حركاته';
+        document.getElementById('rep-party-search').placeholder = '🔍 ابحث عن مورد بالاسم أو رقم الهاتف...';
         const ptEl = document.getElementById('party-type'); if (ptEl) { ptEl.value = 'supplier'; ptEl.disabled = true; onPartyTypeChange(); }
         const pfEl = document.getElementById('parties-table-filter'); if (pfEl) { pfEl.value = 'supplier'; pfEl.disabled = true; }
       }
@@ -4511,10 +4559,10 @@
     function filterInvParties() {
       const type = document.getElementById('inv-type').value;
       const targetPartyType = type.startsWith('sale') ? 'customer' : 'supplier';
-      const q = (document.getElementById('inv-party-search')?.value || '').trim().toLowerCase();
-      const valid = state.parties.filter(p => p.is_active && p.party_type === targetPartyType && (!q || p.name.toLowerCase().includes(q)));
+      const q = (document.getElementById('inv-party-search')?.value || '').trim();
+      const valid = state.parties.filter(p => p.is_active && p.party_type === targetPartyType && partyMatchesSearch(p, q));
       document.getElementById('inv-party').innerHTML = `<option value="">-- نقدي مباشر --</option>` +
-        valid.map(p => `<option value="${p.id}">${p.name} (${p.currency})</option>`).join('');
+        valid.map(p => `<option value="${p.id}">${p.name}${p.phone ? ' • ' + p.phone : ''} (${p.currency})</option>`).join('');
     }
 
     function filterInvItems() {
@@ -5103,11 +5151,11 @@
     function filterVchParties() {
       const vType = document.getElementById('vch-type')?.value || 'receipt';
       const targetType = vType === 'receipt' ? 'customer' : (vType === 'payment' ? 'supplier' : null);
-      const q = (document.getElementById('vch-party-search')?.value || '').trim().toLowerCase();
-      const list = state.parties.filter(p => p.is_active && (!targetType || p.party_type === targetType) && (!q || p.name.toLowerCase().includes(q)));
+      const q = (document.getElementById('vch-party-search')?.value || '').trim();
+      const list = state.parties.filter(p => p.is_active && (!targetType || p.party_type === targetType) && partyMatchesSearch(p, q));
       const sel = document.getElementById('vch-party');
       sel.innerHTML = list.length
-        ? list.map(p => `<option value="${p.id}">${p.name} (${p.currency})</option>`).join('')
+        ? list.map(p => `<option value="${p.id}">${p.name}${p.phone ? ' • ' + p.phone : ''} (${p.currency})</option>`).join('')
         : `<option value="">لا توجد حسابات مطابقة</option>`;
       if (list.length && document.getElementById('vch-mode')?.value === 'party' && vType !== 'exchange') {
         document.getElementById('vch-currency').value = list[0].currency || 'SYP';
@@ -5828,7 +5876,100 @@
       if (error) toast(error.message, 'error'); else { document.getElementById('unit-name').value = ''; await refreshAllData(); }
     }
 
-    // Parties
+    // Parties (with Arabic Name & Phone Normalization + Live Similarity & Duplicate Guard)
+    function normalizeArText(str) {
+      return String(str || '').trim().toLowerCase()
+        .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+        .replace(/[أإآٱ]/g, 'ا')
+        .replace(/ة/g, 'ه')
+        .replace(/[ىئ]/g, 'ي')
+        .replace(/ؤ/g, 'و')
+        .replace(/[-_/.،,()]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+    function normalizePhoneText(str) {
+      let s = String(str || '')
+        .replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 1632))
+        .replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 1776))
+        .replace(/[^0-9]/g, '');
+      if (s.startsWith('00963') && s.length >= 13) s = '0' + s.slice(5);
+      else if (s.startsWith('963') && s.length >= 11) s = '0' + s.slice(3);
+      return s;
+    }
+    function partyMatchesSearch(p, rawQuery) {
+      const q = String(rawQuery || '').trim();
+      if (!q) return true;
+      const nq = normalizeArText(q);
+      const pq = normalizePhoneText(q);
+      if (nq && normalizeArText(p.name).includes(nq)) return true;
+      if (pq && normalizePhoneText(p.phone).includes(pq)) return true;
+      return false;
+    }
+
+    let partyDupTimer = null;
+    function hidePartyDupWarning() {
+      const box = document.getElementById('party-dup-warning');
+      if (box) { box.classList.add('hidden'); box.innerHTML = ''; }
+    }
+    function schedulePartyDuplicateCheck() {
+      if (partyDupTimer) clearTimeout(partyDupTimer);
+      partyDupTimer = setTimeout(() => { runPartyDuplicateCheck(); }, 280);
+    }
+    async function runPartyDuplicateCheck() {
+      const box = document.getElementById('party-dup-warning');
+      if (!box || !sb || !userProfile) return null;
+      const name = (document.getElementById('party-name')?.value || '').trim();
+      const phone = (document.getElementById('party-phone')?.value || '').trim();
+      const editId = document.getElementById('party-edit-id')?.value || '';
+      const pt = userProfile.role === 'branch' ? 'customer' : (userProfile.role === 'purchasing' ? 'supplier' : (document.getElementById('party-type')?.value || 'customer'));
+      if (normalizeArText(name).length < 2 && normalizePhoneText(phone).length < 7) {
+        hidePartyDupWarning();
+        return null;
+      }
+      const { data, error } = await sb.rpc('rpc_check_similar_party', {
+        p_name: name || null,
+        p_phone: phone || null,
+        p_party_type: pt,
+        p_exclude_id: editId ? Number(editId) : null
+      });
+      if (error || !data) return null;
+
+      const matches = data.matches || [];
+      const hasHardBlock = Boolean(data.exact_phone_match || data.exact_name_match || data.phone_conflict_other_branch);
+      if (!matches.length && !data.phone_conflict_other_branch) {
+        hidePartyDupWarning();
+        return data;
+      }
+
+      box.style.background = hasHardBlock ? '#fee2e2' : '#fef3c7';
+      box.style.border = hasHardBlock ? '1.5px solid #dc2626' : '1.5px solid #d97706';
+      box.style.color = hasHardBlock ? '#991b1b' : '#92400e';
+
+      let htmlMsg = hasHardBlock
+        ? '<strong>⛔ تنبيه تكرار — لا يمكن الحفظ:</strong>'
+        : '<strong>⚠️ توجد أسماء مشابهة مسجّلة مسبقاً (تحقّق قبل الإضافة):</strong>';
+
+      if (data.phone_conflict_other_branch) {
+        htmlMsg += `<div class="mt-1">• رقم الهاتف هذا مسجّل مسبقاً لزبون في فرع آخر؛ اطلب من المحاسب الرئيسي تحويل بطاقته إلى <strong>«مشترك لكل الفروع»</strong>.</div>`;
+      }
+      if (matches.length) {
+        htmlMsg += matches.map(m => {
+          const reasonBadge = m.match_reason === 'exact_phone'
+            ? '<span class="badge badge-danger">رقم هاتف مكرر</span>'
+            : (m.match_reason === 'exact_name'
+              ? '<span class="badge badge-danger">اسم مطابق تماماً</span>'
+              : `<span class="badge badge-warning">تشابه ${m.similarity}%</span>`);
+          const scopeBadge = m.is_shared ? '<span class="badge badge-info">مشترك</span>' : '';
+          const phoneTxt = m.phone ? ` — <span class="num">${escapeHtmlText(m.phone)}</span>` : '';
+          return `<div class="mt-1">• <strong>${escapeHtmlText(m.name)}</strong>${phoneTxt} ${reasonBadge} ${scopeBadge}</div>`;
+        }).join('');
+      }
+      box.innerHTML = htmlMsg;
+      box.classList.remove('hidden');
+      return data;
+    }
+
     function onPartyTypeChange() {
       const pt = document.getElementById('party-type').value;
       const curr = document.getElementById('party-currency');
@@ -5836,6 +5977,7 @@
       curr.disabled = pt === 'customer';
     }
     function editParty(id) {
+      if (userProfile?.role !== 'admin') return;
       const p = state.parties.find(x => x.id === id); if (!p) return;
       document.getElementById('party-edit-id').value = p.id;
       document.getElementById('party-type').value = p.party_type;
@@ -5846,32 +5988,86 @@
       document.getElementById('party-branch').value = p.branch_id ? String(p.branch_id) : '';
       document.getElementById('party-form-title').textContent = `✏️ تعديل بطاقة: ${p.name}`;
       document.getElementById('btn-party-reset').classList.remove('hidden');
+      hidePartyDupWarning();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
     function resetPartyForm() {
+      const isBranch = userProfile?.role === 'branch';
+      const isPurch = userProfile?.role === 'purchasing';
       document.getElementById('party-edit-id').value = '';
       document.getElementById('party-name').value = '';
       document.getElementById('party-phone').value = '';
-      document.getElementById('party-type').value = userProfile?.role === 'purchasing' ? 'supplier' : 'customer';
-      document.getElementById('party-branch').value = '';
+      document.getElementById('party-type').value = isPurch ? 'supplier' : 'customer';
+      document.getElementById('party-branch').value = isBranch ? String(userProfile.branch_id || '') : '';
       onPartyTypeChange();
-      document.getElementById('party-form-title').textContent = '➕ إضافة زبون أو مورد جديد';
+      document.getElementById('party-form-title').textContent = isBranch
+        ? '➕ إضافة زبون جديد للفرع'
+        : (isPurch ? '➕ إضافة مورد جديد' : '➕ إضافة زبون أو مورد جديد');
       document.getElementById('btn-party-reset').classList.add('hidden');
+      hidePartyDupWarning();
     }
     async function saveParty() {
-      const editId = document.getElementById('party-edit-id').value;
-      const pt = document.getElementById('party-type').value;
+      const role = userProfile?.role;
+      const isBranch = role === 'branch';
+      const editId = isBranch ? '' : (document.getElementById('party-edit-id').value || '');
+      const pt = isBranch ? 'customer' : (role === 'purchasing' ? 'supplier' : document.getElementById('party-type').value);
       const name = document.getElementById('party-name').value.trim();
-      if (!name) { toast('أدخل الاسم', 'error'); return; }
-      const payload = {
-        party_type: pt, name,
-        phone: document.getElementById('party-phone').value.trim(),
-        currency: pt === 'customer' ? 'SYP' : document.getElementById('party-currency').value,
-        branch_id: document.getElementById('party-branch').value ? Number(document.getElementById('party-branch').value) : null
-      };
-      const { error } = editId ? await sb.from('parties').update(payload).eq('id', Number(editId)) : await sb.from('parties').insert(payload);
-      if (error) { toast('خطأ: ' + error.message, 'error'); return; }
-      toast('تم حفظ البطاقة بنجاح', 'success'); resetPartyForm(); await refreshAllData(); fetchPartyBalances();
+      const phone = document.getElementById('party-phone').value.trim();
+
+      if (!name) { toast('أدخل الاسم أولاً', 'error'); return; }
+      if (isBranch && normalizePhoneText(phone).length < 7) {
+        toast('يرجى إدخال رقم هاتف صحيح للزبون (7 أرقام على الأقل) لمنع التكرار', 'error');
+        document.getElementById('party-phone').focus();
+        return;
+      }
+
+      const btn = document.getElementById('btn-save-party');
+      btn.disabled = true;
+      try {
+        const dup = await runPartyDuplicateCheck();
+        if (dup) {
+          if (dup.phone_conflict_other_branch) {
+            toast('رقم الهاتف مسجّل مسبقاً في فرع آخر؛ اطلب من المحاسب الرئيسي تحويله إلى «مشترك»', 'error');
+            return;
+          }
+          if (dup.exact_phone_match) {
+            toast('رقم الهاتف مسجّل مسبقاً! يرجى استخدام البطاقة الموجودة بدلاً من التكرار', 'error');
+            return;
+          }
+          if (dup.exact_name_match) {
+            toast('هذا الاسم موجود مسبقاً بنفس التهجئة! لا يمكن تكرار البطاقة', 'error');
+            return;
+          }
+          const simList = (dup.matches || []).filter(m => m.match_reason === 'similar_name');
+          if (simList.length > 0) {
+            const namesSummary = simList.slice(0, 3).map(m => `${m.name}${m.phone ? ' (' + m.phone + ')' : ''}`).join(' ، ');
+            const ok = await uiConfirm(
+              `توجد أسماء مشابهة مسجّلة مسبقاً: ${namesSummary}. هل أنت متأكد أنه شخص مختلف وتريد إضافته؟`,
+              'تأكيد عدم التكرار',
+              'نعم، شخص مختلف — أضِفه'
+            );
+            if (!ok) return;
+          }
+        }
+
+        const payload = {
+          party_type: pt,
+          name,
+          phone,
+          currency: pt === 'customer' ? 'SYP' : document.getElementById('party-currency').value,
+          branch_id: isBranch ? userProfile.branch_id : (document.getElementById('party-branch').value ? Number(document.getElementById('party-branch').value) : null)
+        };
+        const { error } = editId
+          ? await sb.from('parties').update(payload).eq('id', Number(editId))
+          : await sb.from('parties').insert(payload);
+        if (error) { toast('خطأ: ' + error.message, 'error'); return; }
+        toast(isBranch ? 'تمت إضافة الزبون بنجاح' : 'تم حفظ البطاقة بنجاح', 'success');
+        resetPartyForm();
+        await refreshAllData();
+        fetchPartyBalances();
+      } finally {
+        btn.disabled = false;
+      }
     }
 
     async function fetchPartyBalances() {
@@ -5884,18 +6080,23 @@
 
     function renderPartiesTable() {
       const isAdmin = userProfile?.role === 'admin';
-      const q = (document.getElementById('parties-table-search')?.value || '').trim().toLowerCase();
-      const fType = document.getElementById('parties-table-filter')?.value || 'all';
-      const filtered = state.parties.filter(p => (fType === 'all' || p.party_type === fType) && (!q || p.name.toLowerCase().includes(q)));
+      const isBranch = userProfile?.role === 'branch';
+      const q = (document.getElementById('parties-table-search')?.value || '').trim();
+      const fType = isBranch ? 'customer' : (document.getElementById('parties-table-filter')?.value || 'all');
+      const filtered = state.parties.filter(p => (fType === 'all' || p.party_type === fType) && partyMatchesSearch(p, q));
       document.getElementById('parties-list-body').innerHTML = filtered.map(p => {
         const b = state.partyBalances.get(Number(p.id));
         const balNat = Number(b?.balance_native || 0);
         const balUsd = Number(b?.balance_usd || 0);
         const dec = p.currency === 'SYP' ? 0 : 2;
         const dirLbl = Math.abs(balNat) < 0.01 ? 'متوازن' : (balNat > 0 ? 'مدين (لنا)' : 'دائن (علينا)');
+        const scopeBadge = p.party_type === 'customer'
+          ? (p.branch_id ? (isAdmin ? `<span class="badge badge-gray">${escapeHtmlText(getBranchName(p.branch_id))}</span>` : '') : '<span class="badge badge-info">مشترك</span>')
+          : '';
+        const phoneHtml = p.phone ? `<div class="text-xs text-muted num">📞 ${escapeHtmlText(p.phone)}</div>` : '';
         return `
           <tr>
-            <td class="font-bold">${p.name}</td>
+            <td><div class="font-bold">${escapeHtmlText(p.name)} ${scopeBadge}</div>${phoneHtml}</td>
             <td>${p.party_type === 'customer' ? '<span class="badge badge-success">زبون</span>' : '<span class="badge badge-info">مورد</span>'}</td>
             <td>${p.currency}</td>
             <td class="num font-bold">${fmt(Math.abs(balNat), dec)} ${p.currency} <span class="text-xs text-muted">(${dirLbl})</span></td>
@@ -5918,10 +6119,10 @@
     function filterRepParties(autoFetch = true) {
       const sel = document.getElementById('rep-party-select'); if (!sel) return;
       const prev = sel.value;
-      const q = (document.getElementById('rep-party-search')?.value || '').trim().toLowerCase();
-      const list = state.parties.filter(p => !q || p.name.toLowerCase().includes(q));
+      const q = (document.getElementById('rep-party-search')?.value || '').trim();
+      const list = state.parties.filter(p => partyMatchesSearch(p, q));
       sel.innerHTML = (q ? '' : `<option value="">-- اختر حساباً --</option>`) +
-        list.map(p => `<option value="${p.id}">${p.name} (${p.party_type === 'customer' ? 'زبون' : 'مورد'} - ${p.currency})</option>`).join('');
+        list.map(p => `<option value="${p.id}">${p.name}${p.phone ? ' • ' + p.phone : ''} (${p.party_type === 'customer' ? 'زبون' : 'مورد'} - ${p.currency})</option>`).join('');
       if (prev && list.some(p => String(p.id) === String(prev))) sel.value = prev;
       else if (q && list.length) sel.value = String(list[0].id);
       if (autoFetch) fetchPartyStatement();
