@@ -3728,7 +3728,7 @@
       <!-- =========================================================
            SECTION 7: PARTNERS & PROFIT DISTRIBUTION (الشركاء وتوزيع الأرباح)
       ========================================================== -->
-      <section id="sec-partners" class="sec-panel admin-only hidden">
+      <section id="sec-partners" class="sec-panel hidden">
         <!-- Smart Pending FXR Alert -->
         <div id="prt-fx-alert" class="hidden mb-2" style="background:#fef3c7;border:1.5px solid #d97706;color:#92400e;border-radius:12px;padding:10px 13px;font-size:13px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
           <span id="prt-fx-alert-text"></span>
@@ -4481,6 +4481,7 @@
         document.getElementById('parties-menu').classList.remove('hidden');
         document.getElementById('parties-detail-wrap').classList.add('hidden');
       } else if (secId === 'sec-partners') {
+        if (userProfile?.role !== 'admin') { renderHomeUI(); return; }
         fetchPartnersDashboard();
       } else if (secId === 'sec-reports') {
         if (userProfile?.role === 'admin') {
@@ -4776,7 +4777,7 @@
       document.getElementById('branch-home-grid').classList.toggle('hidden', !isBranch);
       document.getElementById('purchasing-home-grid').classList.toggle('hidden', !isPurch);
 
-      document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', !isAdmin));
+      document.querySelectorAll('.admin-only').forEach(el => { if (!el.classList.contains('sec-panel')) el.classList.toggle('hidden', !isAdmin); });
       document.querySelectorAll('.admin-or-purch').forEach(el => el.classList.toggle('hidden', !(isAdmin || isPurch)));
       document.querySelectorAll('.sale-tile').forEach(el => el.classList.toggle('hidden', isPurch));
       document.querySelectorAll('.purchase-tile').forEach(el => el.classList.toggle('hidden', isBranch));
