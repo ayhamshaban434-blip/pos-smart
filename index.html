@@ -932,6 +932,10 @@
       <div id="cmodal-input-wrap" class="hidden">
         <input type="text" id="cmodal-input" placeholder="اكتب السبب هنا..." />
       </div>
+      <div id="cmodal-date-wrap" class="hidden mt-2">
+        <label id="cmodal-date-lbl">تاريخ القيد العكسي (افتراضياً اليوم)</label>
+        <input type="date" id="cmodal-date" />
+      </div>
       <div class="custom-modal-actions">
         <button type="button" class="btn-outline btn-sm" id="cmodal-cancel-btn">إلغاء</button>
         <button type="button" class="btn-danger btn-sm" id="cmodal-ok-btn">تأكيد</button>
@@ -2471,6 +2475,32 @@
             </div>
             <button type="button" id="btn-post-adj" class="btn-primary" style="width:100%;" onclick="submitAdjustment()">⚖️ ترحيل التسوية المخزنية</button>
           </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>📋 سجل التسويات المخزنية والأرصدة الافتتاحية</span>
+              <span class="text-xs text-muted">الإلغاء بالقيد العكسي واستعادة المتوسط المرجّح</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>الرقم</th>
+                    <th>التاريخ</th>
+                    <th>المستودع</th>
+                    <th>النوع</th>
+                    <th>القيمة ($)</th>
+                    <th>السبب</th>
+                    <th>الحالة</th>
+                    <th>إجراء</th>
+                  </tr>
+                </thead>
+                <tbody id="stock-adj-list-body">
+                  <tr><td colspan="8" class="text-muted" style="text-align:center;">لا توجد تسويات مخزنية مسجلة</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
         </div>
       </section>
@@ -3166,6 +3196,9 @@
               <button type="button" class="sub-pill" id="pill-opn-tab" onclick="switchAdjTab('adj-tab-opening', this)">
                 <span class="pill-ico">🏁</span>أرصدة افتتاحية
               </button>
+              <button type="button" class="sub-pill" id="pill-fxr-tab" onclick="switchAdjTab('adj-tab-fx-reval', this)">
+                <span class="pill-ico">💱</span>إعادة تقييم الصرف
+              </button>
               <button type="button" class="sub-pill" id="pill-cls-tab" onclick="switchAdjTab('adj-tab-closing', this)">
                 <span class="pill-ico">🔒</span>إقفال السنة المالية
               </button>
@@ -3300,6 +3333,67 @@
               </div>
             </div>
 
+            <!-- Tab 6.2b: SYP FX Revaluation (إعادة تقييم أرصدة الليرة السورية) -->
+            <div id="adj-tab-fx-reval" class="adj-sub-tab hidden">
+              <div class="card" style="border:1.5px solid var(--primary);">
+                <div class="card-title">
+                  <span>💱 إعادة تقييم أرصدة الليرة السورية (الصناديق • الذمم • بالطريق)</span>
+                  <span class="badge badge-info">لا يغيّر رصيد الليرة الفعلي</span>
+                </div>
+                <div class="text-xs text-muted mb-2" style="background:#eaf5f1;padding:9px 12px;border-radius:10px;border:1px solid #c5e3d9;line-height:1.6;">
+                  💡 مع تقلّب سعر الصرف اليومي، تقوم هذه الأداة بمطابقة القيمة الدفترية بالدولار لكافة <strong>صناديق الليرة</strong> و<strong>ذمم الزبائن والموردين بالليرة</strong> و<strong>النقدية بالطريق</strong> مع سعر الصرف الفعلي، وترحيل الفرق تلقائياً إلى <strong>42300 أرباح صرف</strong> أو <strong>52900 خسائر صرف</strong> (كما تعمل تلقائياً عند كل تعديل لسعر الصرف إذا كان الخيار مفعّلاً في الإعدادات).
+                </div>
+                <div class="grid grid-3 mb-2" style="align-items:end;">
+                  <div>
+                    <label>تاريخ التقييم</label>
+                    <input type="date" id="fxr-date" />
+                  </div>
+                  <div>
+                    <label>سعر الصرف المعتمد للتقييم (ل.س)</label>
+                    <input type="number" id="fxr-rate" step="any" min="1" />
+                  </div>
+                  <div>
+                    <button type="button" class="btn-secondary" style="width:100%;" onclick="previewFxRevaluation()">🔍 معاينة الفروقات الآن</button>
+                  </div>
+                </div>
+
+                <div id="fxr-summary" class="grid grid-3 mb-2 hidden" style="gap:8px;">
+                  <div class="stat-box" style="background:#dcfce7;border-color:#15803d;">
+                    <div class="stat-label" style="color:#14532d;">أرباح فروقات الصرف (+)</div>
+                    <div class="stat-val num" id="fxr-gain" style="color:#14532d;">$0.00</div>
+                  </div>
+                  <div class="stat-box" style="background:#fee2e2;border-color:#b91c1c;">
+                    <div class="stat-label" style="color:#991b1b;">خسائر فروقات الصرف (-)</div>
+                    <div class="stat-val num" id="fxr-loss" style="color:#991b1b;">$0.00</div>
+                  </div>
+                  <div class="stat-box" style="background:var(--primary-light);border-color:var(--primary);">
+                    <div class="stat-label" style="color:var(--primary-dark);">صافي أثر التقييم ($)</div>
+                    <div class="stat-val num" id="fxr-net" style="color:var(--primary-dark);">$0.00</div>
+                  </div>
+                </div>
+
+                <div class="table-wrap mb-2">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>الفرع</th>
+                        <th>الحساب / الطرف</th>
+                        <th>الرصيد الفعلي (ل.س)</th>
+                        <th>الدفتري ($)</th>
+                        <th>بسعر التقييم ($)</th>
+                        <th>الفرق ($)</th>
+                      </tr>
+                    </thead>
+                    <tbody id="fxr-preview-body">
+                      <tr><td colspan="6" class="text-muted" style="text-align:center;">اضغط «معاينة الفروقات الآن» لفحص أرصدة الليرة السورية</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <button type="button" id="btn-post-fxr" class="btn-primary" style="width:100%;" onclick="submitFxRevaluation()">✅ ترحيل قيد إعادة تقييم العملة (FXR)</button>
+              </div>
+            </div>
+
             <!-- Tab 6.3: Fiscal Year / Period Closing -->
             <div id="adj-tab-closing" class="adj-sub-tab hidden">
               <div class="card" style="border:1.5px solid #b45309;">
@@ -3349,6 +3443,7 @@
                     <option value="stock_adjustment">تسوية مخزنية</option>
                     <option value="adjusting_entry">قيود التسوية</option>
                     <option value="opening">أرصدة افتتاحية</option>
+                    <option value="fx_revaluation">إعادة تقييم العملة (FXR)</option>
                     <option value="closing">إقفال السنة</option>
                     <option value="reversal">قيود عكسية</option>
                   </select>
@@ -3492,7 +3587,17 @@
               <input type="date" id="set-lock-date" />
             </div>
           </div>
-          <button type="button" class="btn-secondary admin-only" onclick="saveGeneralSettings()">💾 حفظ التقريب وتاريخ الإقفال</button>
+          <div class="admin-only mb-2" style="background:#eaf5f1;padding:10px 12px;border-radius:10px;border:1px solid #c5e3d9;display:flex;flex-direction:column;gap:8px;">
+            <label class="flex items-center gap-2" style="margin:0;cursor:pointer;">
+              <input type="checkbox" id="set-auto-revalue-fx" checked style="width:18px;height:18px;min-height:auto;" />
+              <span>إعادة تقييم أرصدة الليرة السورية تلقائياً عند كل تعديل لسعر الصرف (موصى به لتقلب الصرف اليومي)</span>
+            </label>
+            <label class="flex items-center gap-2" style="margin:0;cursor:pointer;">
+              <input type="checkbox" id="set-allow-neg-cash" style="width:18px;height:18px;min-height:auto;" />
+              <span>السماح برصيد صندوق سالب (مقفل افتراضياً لتشديد الرقابة النقدية على الفروع)</span>
+            </label>
+          </div>
+          <button type="button" class="btn-secondary admin-only" onclick="saveGeneralSettings()">💾 حفظ إعدادات النظام والرقابة</button>
         </div>
 
       </section>
@@ -3558,7 +3663,7 @@
     let pendingCompanyLogo = '';
 
     let state = {
-      settings: { exchange_rate: 15000, rounding_step: 100, lock_date: null },
+      settings: { exchange_rate: 15000, rounding_step: 100, lock_date: null, allow_negative_cash: false, auto_revalue_fx: true },
       branches: [],
       profiles: [],
       cashboxes: [],
@@ -3571,7 +3676,8 @@
       accounts: [],
       invoices: [],
       mfgOrders: [],
-      transfers: []
+      transfers: [],
+      stockAdjustments: []
     };
 
     // Active drafts & lines
@@ -3632,13 +3738,15 @@
     }
     function getCompanyName() { return getCompanyProfile().name; }
 
-    function openAppDialog({ title = 'تأكيد', message = '', requireInput = false, placeholder = 'اكتب السبب...', okText = 'تأكيد', okClass = 'btn-danger' }) {
+    function openAppDialog({ title = 'تأكيد', message = '', requireInput = false, showDate = false, defaultDate = '', minDate = '', placeholder = 'اكتب السبب...', okText = 'تأكيد', okClass = 'btn-danger' }) {
       return new Promise((resolve) => {
         const backdrop = document.getElementById('custom-modal-backdrop');
         const titleEl = document.getElementById('cmodal-title');
         const msgEl = document.getElementById('cmodal-msg');
         const inputWrap = document.getElementById('cmodal-input-wrap');
         const inputEl = document.getElementById('cmodal-input');
+        const dateWrap = document.getElementById('cmodal-date-wrap');
+        const dateEl = document.getElementById('cmodal-date');
         const okBtn = document.getElementById('cmodal-ok-btn');
         const cancelBtn = document.getElementById('cmodal-cancel-btn');
 
@@ -3649,6 +3757,11 @@
         inputWrap.classList.toggle('hidden', !requireInput);
         inputEl.value = '';
         inputEl.placeholder = placeholder;
+        dateWrap.classList.toggle('hidden', !showDate);
+        if (showDate) {
+          dateEl.value = defaultDate || getLocalIsoDate(new Date().toISOString());
+          if (minDate) dateEl.min = minDate; else dateEl.removeAttribute('min');
+        }
         backdrop.classList.remove('hidden');
         if (requireInput) setTimeout(() => inputEl.focus(), 40);
 
@@ -3662,7 +3775,7 @@
           if (requireInput) {
             const val = inputEl.value.trim();
             if (!val) { toast('يرجى إدخال السبب أولاً', 'error'); inputEl.focus(); return; }
-            cleanup(val);
+            cleanup(showDate ? { reason: val, date: dateEl.value || null } : val);
           } else cleanup(true);
         };
         const onCancel = () => cleanup(requireInput ? null : false);
@@ -3675,6 +3788,15 @@
     }
     async function uiPromptReason(msg, title = 'إدخال السبب', placeholder = 'اكتب السبب...', okText = 'تأكيد') {
       return openAppDialog({ title, message: msg, requireInput: true, placeholder, okText, okClass: 'btn-primary' });
+    }
+    async function uiPromptReversal(msg, title = 'تأكيد القيد العكسي', minDate = '') {
+      const isAdmin = userProfile?.role === 'admin';
+      const today = getLocalIsoDate(new Date().toISOString());
+      return openAppDialog({
+        title, message: msg, requireInput: true,
+        showDate: isAdmin, defaultDate: today, minDate: minDate || '',
+        placeholder: 'اكتب سبب الإلغاء العكسي...', okText: 'تنفيذ القيد العكسي', okClass: 'btn-danger'
+      });
     }
 
     function toast(msg, type = 'info') {
@@ -4003,6 +4125,11 @@
       document.querySelectorAll('#rep-panel-adjusting .adj-sub-tab').forEach(t => t.classList.add('hidden'));
       btn.classList.add('active');
       document.getElementById(tabId)?.classList.remove('hidden');
+      if (tabId === 'adj-tab-fx-reval') {
+        const rEl = document.getElementById('fxr-rate');
+        if (rEl) rEl.value = state.settings.exchange_rate || 15000;
+        previewFxRevaluation();
+      }
     }
 
     function openInvoiceTypeForm(type) {
@@ -4158,7 +4285,7 @@
       history.replaceState({ view: 'home' }, '', '#home');
       history.pushState({ view: 'home' }, '', '#home');
       const todayIso = getLocalIsoDate(new Date().toISOString());
-      ['mfg-date', 'rep-date-from', 'rep-date-to', 'inv-report-date', 'adj-ent-date', 'opn-date', 'cls-date'].forEach(id => {
+      ['mfg-date', 'rep-date-from', 'rep-date-to', 'inv-report-date', 'adj-ent-date', 'opn-date', 'fxr-date', 'cls-date'].forEach(id => {
         const el = document.getElementById(id); if (el && !el.value) el.value = todayIso;
       });
 
@@ -4187,12 +4314,13 @@
           sb.from('invoices').select('*').order('id', { ascending: false }).limit(80),
           sb.from('manufacturing_orders').select('*, manufacturing_inputs(*)').order('id', { ascending: false }).limit(40),
           sb.from('transfers').select('*, transfer_items(*)').order('id', { ascending: false }).limit(40),
-          isAdmin ? sb.from('user_profiles').select('*') : Promise.resolve({ data: [] })
+          isAdmin ? sb.from('user_profiles').select('*') : Promise.resolve({ data: [] }),
+          isAdmin ? sb.from('stock_adjustments').select('*').order('id', { ascending: false }).limit(60) : Promise.resolve({ data: [] })
         ];
 
         const [
           resSet, resBr, resCb, resCat, resUnit, resItems, resStock,
-          resParties, resAcc, resInv, resMfg, resTrf, resProf
+          resParties, resAcc, resInv, resMfg, resTrf, resProf, resStockAdj
         ] = await Promise.all(queries);
 
         if (resSet.data) state.settings = resSet.data;
@@ -4208,6 +4336,7 @@
         state.mfgOrders = resMfg.data || [];
         state.transfers = resTrf.data || [];
         state.profiles = resProf.data || [];
+        state.stockAdjustments = resStockAdj.data || [];
 
         updateConnBadge(true);
         renderHeaderAndSelectors();
@@ -4367,6 +4496,12 @@
       document.getElementById('set-rate').value = state.settings.exchange_rate || 15000;
       document.getElementById('set-rounding').value = state.settings.rounding_step || 100;
       document.getElementById('set-lock-date').value = state.settings.lock_date || '';
+      const autoFxEl = document.getElementById('set-auto-revalue-fx');
+      if (autoFxEl) autoFxEl.checked = state.settings.auto_revalue_fx !== false;
+      const negCashEl = document.getElementById('set-allow-neg-cash');
+      if (negCashEl) negCashEl.checked = state.settings.allow_negative_cash === true;
+      const fxrRateEl = document.getElementById('fxr-rate');
+      if (fxrRateEl && !fxrRateEl.value) fxrRateEl.value = state.settings.exchange_rate || 15000;
       document.getElementById('inv-paid-usd-rate').value = state.settings.exchange_rate || 15000;
     }
 
@@ -4718,9 +4853,13 @@
     function closeInvoiceDetailModal() { document.getElementById('inv-detail-modal').classList.add('hidden'); activeDetailInvoice = null; }
     async function reverseActiveInvoice() {
       if (!activeDetailInvoice) return;
-      const reason = await uiPromptReason(`إلغاء عكسي للفاتورة ${activeDetailInvoice.doc_no} (سيُعكس القيد والمخزون معاً):`, 'إلغاء فاتورة بالقيد العكسي');
-      if (!reason) return;
-      const { error } = await sb.rpc('rpc_reverse_invoice', { p_invoice_id: activeDetailInvoice.id, p_reason: reason });
+      const res = await uiPromptReversal(`إلغاء عكسي للفاتورة ${activeDetailInvoice.doc_no} (سيُعكس القيد والمخزون ويُضبط المتوسط المرجّح):`, 'إلغاء فاتورة بالقيد العكسي', activeDetailInvoice.invoice_date || '');
+      if (!res) return;
+      const { error } = await sb.rpc('rpc_reverse_invoice', {
+        p_invoice_id: activeDetailInvoice.id,
+        p_reason: typeof res === 'string' ? res : res.reason,
+        p_reversal_date: typeof res === 'string' ? null : res.date
+      });
       if (error) { toast('خطأ: ' + error.message, 'error'); return; }
       toast('تم إلغاء الفاتورة بالقيد العكسي بنجاح!', 'success');
       closeInvoiceDetailModal();
@@ -5061,9 +5200,13 @@
     }
 
     async function cancelVoucher(id, docNo) {
-      const reason = await uiPromptReason(`إلغاء عكسي للسند ${docNo}. اكتب سبب الإلغاء:`, 'إلغاء السند بالقيد العكسي');
-      if (!reason) return;
-      const { error } = await sb.rpc('rpc_cancel_voucher', { p_voucher_id: id, p_reason: reason });
+      const res = await uiPromptReversal(`إلغاء عكسي للسند ${docNo}. اكتب سبب الإلغاء:`, 'إلغاء السند بالقيد العكسي');
+      if (!res) return;
+      const { error } = await sb.rpc('rpc_cancel_voucher', {
+        p_voucher_id: id,
+        p_reason: typeof res === 'string' ? res : res.reason,
+        p_reversal_date: typeof res === 'string' ? null : res.date
+      });
       if (error) { toast('خطأ: ' + error.message, 'error'); return; }
       toast('تم إلغاء السند بالقيد العكسي بنجاح', 'success');
       await refreshAllData();
@@ -5393,11 +5536,16 @@
       renderMfgInputs(); await refreshAllData();
     }
     async function voidManufacturingOrder(orderId, docNo) {
-      const reason = await uiPromptReason(`إلغاء عكسي لسند التصنيع ${docNo}:`, 'إلغاء التصنيع');
-      if (!reason) return;
-      const { error } = await sb.rpc('rpc_void_manufacturing', { p_order_id: orderId, p_reason: reason });
+      const ord = state.mfgOrders.find(x => x.id === orderId);
+      const res = await uiPromptReversal(`إلغاء عكسي لسند التصنيع ${docNo}:`, 'إلغاء التصنيع', ord?.doc_date || '');
+      if (!res) return;
+      const { error } = await sb.rpc('rpc_void_manufacturing', {
+        p_order_id: orderId,
+        p_reason: typeof res === 'string' ? res : res.reason,
+        p_reversal_date: typeof res === 'string' ? null : res.date
+      });
       if (error) { toast('خطأ: ' + error.message, 'error'); return; }
-      toast('تم الإلغاء العكسي بنجاح', 'success');
+      toast('تم الإلغاء العكسي واستعادة المخزون بنجاح', 'success');
       await refreshAllData();
     }
 
@@ -5843,9 +5991,16 @@
     // Settings
     async function updateRate() {
       const r = Number(document.getElementById('set-rate').value); if (!r || r <= 0) return;
-      const { error } = await sb.rpc('rpc_update_exchange_rate', { p_new_rate: r });
+      const { data, error } = await sb.rpc('rpc_update_exchange_rate', { p_new_rate: r });
       if (error) { toast('خطأ: ' + error.message, 'error'); return; }
-      toast('تم اعتماد سعر الصرف الجديد', 'success'); await refreshAllData();
+      const rv = data?.revaluation;
+      if (rv?.posted) {
+        const diff = Number(rv.net_diff_usd || 0);
+        toast(`تم اعتماد الصرف ${fmt(r, 0)} وإعادة تقييم الليرة تلقائياً (${rv.doc_no} — صافي الفرق: ${diff >= 0 ? '+' : '-'}$${fmt(Math.abs(diff), 2)})`, 'success');
+      } else {
+        toast(`تم اعتماد سعر الصرف الجديد (${fmt(r, 0)} ل.س)`, 'success');
+      }
+      await refreshAllData();
     }
     function updateCompanyLogoPreview() {
       const img = document.getElementById('set-company-logo-preview');
@@ -5887,10 +6042,12 @@
     async function saveGeneralSettings() {
       const { error } = await sb.from('settings').update({
         rounding_step: Number(document.getElementById('set-rounding').value || 100),
-        lock_date: document.getElementById('set-lock-date').value || null
+        lock_date: document.getElementById('set-lock-date').value || null,
+        auto_revalue_fx: document.getElementById('set-auto-revalue-fx')?.checked !== false,
+        allow_negative_cash: document.getElementById('set-allow-neg-cash')?.checked === true
       }).eq('id', 1);
       if (error) { toast('خطأ: ' + error.message, 'error'); return; }
-      toast('تم حفظ الإعدادات بنجاح', 'success'); await refreshAllData();
+      toast('تم حفظ إعدادات النظام والرقابة بنجاح', 'success'); await refreshAllData();
     }
 
     // =========================================================================
@@ -6412,6 +6569,70 @@
       await refreshAllData();
     }
 
+    async function reverseStockAdjustment(adjId, docNo) {
+      const adj = state.stockAdjustments.find(x => x.id === adjId);
+      const res = await uiPromptReversal(`إلغاء عكسي للتسوية المخزنية ${docNo} (سيُعكس القيد والمخزون ويُضبط المتوسط المرجّح):`, 'إلغاء تسوية مخزنية', adj?.doc_date || '');
+      if (!res) return;
+      const { error } = await sb.rpc('rpc_reverse_stock_adjustment', {
+        p_adjustment_id: adjId,
+        p_reason: typeof res === 'string' ? res : res.reason,
+        p_reversal_date: typeof res === 'string' ? null : res.date
+      });
+      if (error) { toast('خطأ: ' + error.message, 'error'); return; }
+      toast('تم إلغاء التسوية المخزنية بالقيد العكسي بنجاح!', 'success');
+      await refreshAllData();
+    }
+
+    async function previewFxRevaluation() {
+      const asOf = document.getElementById('fxr-date')?.value || getLocalIsoDate(new Date().toISOString());
+      const rate = Number(document.getElementById('fxr-rate')?.value || state.settings.exchange_rate || 15000);
+      const tbody = document.getElementById('fxr-preview-body');
+      const sumBox = document.getElementById('fxr-summary');
+      tbody.innerHTML = `<tr><td colspan="6" class="text-muted" style="text-align:center;">جاري احتساب فروقات الصرف...</td></tr>`;
+      const { data, error } = await sb.rpc('rpc_preview_fx_revaluation', { p_as_of_date: asOf, p_rate: rate });
+      if (error) { toast('خطأ: ' + error.message, 'error'); return; }
+      sumBox.classList.remove('hidden');
+      document.getElementById('fxr-gain').textContent = `+$${fmt(data.total_gain_usd, 2)}`;
+      document.getElementById('fxr-loss').textContent = `-$${fmt(data.total_loss_usd, 2)}`;
+      const net = Number(data.net_diff_usd || 0);
+      const netEl = document.getElementById('fxr-net');
+      netEl.textContent = `${net >= 0 ? '+' : '-'}$${fmt(Math.abs(net), 2)}`;
+      netEl.style.color = net >= 0 ? '#14532d' : '#b91c1c';
+
+      const rows = data.rows || [];
+      tbody.innerHTML = rows.map(r => {
+        const d = Number(r.diff_usd || 0);
+        const label = r.party_name ? `[${r.account_code}] ${r.party_name}` : `[${r.account_code}] ${r.account_name}`;
+        return `
+          <tr>
+            <td>${r.branch_name}</td>
+            <td class="font-bold">${label}</td>
+            <td class="num">${fmt(r.net_syp, 0)} ل.س</td>
+            <td class="num">$${fmt(r.book_usd, 2)}</td>
+            <td class="num">$${fmt(r.target_usd, 2)}</td>
+            <td class="num font-bold" style="color:${d >= 0 ? '#15803d' : '#b91c1c'};">${d >= 0 ? '+' : '-'}$${fmt(Math.abs(d), 2)}</td>
+          </tr>`;
+      }).join('') || `<tr><td colspan="6" class="text-muted" style="text-align:center;">✅ كافة أرصدة الليرة السورية متطابقة تماماً مع سعر الصرف (${fmt(rate, 0)} ل.س) ولا توجد فروقات</td></tr>`;
+    }
+
+    async function submitFxRevaluation() {
+      const asOf = document.getElementById('fxr-date')?.value || getLocalIsoDate(new Date().toISOString());
+      const rate = Number(document.getElementById('fxr-rate')?.value || state.settings.exchange_rate || 15000);
+      if (!rate || rate <= 0) { toast('أدخل سعر صرف صحيحاً', 'error'); return; }
+      const btn = document.getElementById('btn-post-fxr'); btn.disabled = true;
+      const { data, error } = await sb.rpc('rpc_revalue_syp_balances', { p_as_of_date: asOf, p_rate: rate });
+      btn.disabled = false;
+      if (error) { toast('خطأ: ' + error.message, 'error'); return; }
+      if (!data?.posted) {
+        toast('لا توجد فروقات صرف مفتوحة لإعادة تقييمها على هذا السعر', 'info');
+        return;
+      }
+      const diff = Number(data.net_diff_usd || 0);
+      toast(`تم ترحيل قيد إعادة التقييم ${data.doc_no} (${data.adjusted_count} بنود — الصافي: ${diff >= 0 ? '+' : '-'}$${fmt(Math.abs(diff), 2)})`, 'success');
+      await refreshAllData();
+      previewFxRevaluation();
+    }
+
     async function submitFiscalClosing() {
       const clsDate = document.getElementById('cls-date').value;
       const targetCode = document.getElementById('cls-target-code').value;
@@ -6459,7 +6680,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
               <div>
                 <strong class="num" style="color:var(--primary-dark);">${je.doc_no}</strong>
-                <span class="badge badge-info">${je.source_type}</span>
+                <span class="badge badge-info">${({invoice:'فاتورة',voucher:'سند',transfer_send:'تحويل صادر',transfer_receive:'تحويل وارد',transfer_reject:'رفض تحويل',manufacturing:'تصنيع',stock_adjustment:'تسوية مخزنية',adjusting_entry:'قيد تسوية',opening:'رصيد افتتاحي',closing:'إقفال سنة',reversal:'قيد عكسي',fx_revaluation:'إعادة تقييم صرف'})[je.source_type] || je.source_type}</span>
                 ${isRev ? '<span class="badge badge-danger">معكوس</span>' : '<span class="badge badge-success">مرحّل</span>'}
                 <span class="text-xs text-muted num">${je.entry_date}</span>
               </div>
@@ -6479,9 +6700,14 @@
       }).join('');
     }
     async function reverseJournalEntry(entryId, docNo) {
-      const reason = await uiPromptReason(`عكس القيد المحاسبي ${docNo}:`, 'عكس قيد محاسبي');
-      if (!reason) return;
-      const { error } = await sb.rpc('rpc_reverse_journal_entry', { p_entry_id: entryId, p_reason: reason });
+      const je = cachedJournalEntries.find(x => x.id === entryId);
+      const res = await uiPromptReversal(`عكس القيد المحاسبي ${docNo}:`, 'عكس قيد محاسبي', je?.entry_date || '');
+      if (!res) return;
+      const { error } = await sb.rpc('rpc_reverse_journal_entry', {
+        p_entry_id: entryId,
+        p_reason: typeof res === 'string' ? res : res.reason,
+        p_reversal_date: typeof res === 'string' ? null : res.date
+      });
       if (error) { toast('خطأ: ' + error.message, 'error'); return; }
       toast('تم عكس القيد بنجاح', 'success'); await refreshAllData(); fetchJournalEntries();
     }
@@ -6657,6 +6883,23 @@
 
       document.getElementById('categories-table-body').innerHTML = state.categories.map((c, i) => `<tr><td class="num font-bold">${i + 1}</td><td class="font-bold">${c.name}</td></tr>`).join('') || `<tr><td colspan="2" class="text-muted" style="text-align:center;">لا توجد أصناف</td></tr>`;
       document.getElementById('units-table-body').innerHTML = state.units.map((u, i) => `<tr><td class="num font-bold">${i + 1}</td><td class="font-bold">${u.name}</td></tr>`).join('') || `<tr><td colspan="2" class="text-muted" style="text-align:center;">لا توجد وحدات</td></tr>`;
+      const adjBody = document.getElementById('stock-adj-list-body');
+      if (adjBody) {
+        adjBody.innerHTML = (state.stockAdjustments || []).map(a => {
+          const canRev = isAdmin && a.status === 'posted';
+          return `
+            <tr style="${a.status !== 'posted' ? 'opacity:0.6;' : ''}">
+              <td class="num font-bold">${a.doc_no}</td>
+              <td class="text-xs num">${a.doc_date}</td>
+              <td>${getBranchName(a.branch_id)}</td>
+              <td>${a.adj_type === 'in' ? '<span class="badge badge-success">إدخال (+)</span>' : '<span class="badge badge-danger">إخراج (-)</span>'}</td>
+              <td class="num font-bold">$${fmt(a.total_cost_usd, 2)}</td>
+              <td class="text-xs">${a.reason}${a.void_reason ? ' (إلغاء: ' + a.void_reason + ')' : ''}</td>
+              <td>${a.status === 'posted' ? '<span class="badge badge-success">مرحّلة</span>' : '<span class="badge badge-danger">ملغاة عكسياً</span>'}</td>
+              <td>${canRev ? `<button type="button" class="btn-danger btn-sm" onclick="reverseStockAdjustment(${a.id}, '${a.doc_no}')">↩️ إلغاء عكسي</button>` : '—'}</td>
+            </tr>`;
+        }).join('') || `<tr><td colspan="8" class="text-muted" style="text-align:center;">لا توجد تسويات مخزنية مسجلة</td></tr>`;
+      }
       renderAccountsTreeTable();
     }
 
