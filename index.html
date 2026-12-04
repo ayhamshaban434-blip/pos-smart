@@ -2713,7 +2713,7 @@
            SECTION 6: ACCOUNTING, ERP REPORTS & AUDIT (المحاسبة والتقارير)
       ========================================================== -->
       <section id="sec-reports" class="sec-panel hidden">
-        <!-- Admin ERP Accounting Hub Menu (9 Dedicated Tiles) -->
+        <!-- Admin ERP Accounting Hub Menu (8 Dedicated Tiles — Standard Accounting Cycle Order) -->
         <div id="rep-admin-menu" class="home-grid admin-only">
           <button type="button" class="tile-btn" onclick="openReportSubPanel('rep-panel-accounts', 'دليل الحسابات (الشجرة القياسية)')">
             <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -2727,16 +2727,24 @@
             <div class="tile-sub">الشجرة القياسية (10000 – 59999)</div>
           </button>
 
-          <button type="button" class="tile-btn" onclick="openReportSubPanel('rep-panel-summary', 'الأرباح والحركة')">
+          <button type="button" class="tile-btn" onclick="openReportSubPanel('rep-panel-journal', 'دفتر اليومية العام (القيود)')">
             <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path d="M8 40H40" stroke="#115e59" stroke-width="3" stroke-linecap="round"/>
-      <rect x="11" y="25" width="6" height="15" rx="2" fill="#0f766e" fill-opacity="0.45"/>
-      <rect x="21" y="18" width="6" height="22" rx="2" fill="#0f766e" fill-opacity="0.72"/>
-      <rect x="31" y="11" width="6" height="29" rx="2" fill="#15803d"/>
-      <path d="M12 20L23 13L34 8M29 8H34V13" stroke="#15803d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="9" y="6" width="30" height="36" rx="4" fill="#0f766e" fill-opacity="0.15" stroke="#115e59" stroke-width="2.8"/>
+      <path d="M16 6V42" stroke="#0f766e" stroke-width="2.6"/>
+      <path d="M21 15H33M21 23H33M21 31H29" stroke="#15803d" stroke-width="2.5" stroke-linecap="round"/>
     </svg></div>
-            <div class="tile-title">الأرباح والحركة</div>
-            <div class="tile-sub">المبيعات • المشتريات • الأرباح • Excel</div>
+            <div class="tile-title">دفتر اليومية</div>
+            <div class="tile-sub">مراجعة وتدقيق كافة القيود المزدوجة</div>
+          </button>
+
+          <button type="button" class="tile-btn" onclick="openReportSubPanel('rep-panel-adjusting', 'التسويات والافتتاحي والإقفال')">
+            <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="8" y="7" width="32" height="34" rx="4" fill="#0f766e" fill-opacity="0.14" stroke="#0f766e" stroke-width="2.8"/>
+      <path d="M15 16H33M15 24H27M15 32H22" stroke="#115e59" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M29 33L37 25L40 28L32 36H29V33Z" fill="#15803d" fill-opacity="0.25" stroke="#15803d" stroke-width="2.2" stroke-linejoin="round"/>
+    </svg></div>
+            <div class="tile-title">التسويات والإقفال</div>
+            <div class="tile-sub">مستحقات • افتتاحي • إهلاك • إقفال سنة</div>
           </button>
 
           <button type="button" class="tile-btn" onclick="openReportSubPanel('rep-panel-trial', 'ميزان المراجعة')">
@@ -2770,17 +2778,6 @@
             <div class="tile-sub">المركز المالي لأي تاريخ (بلا متمّم ✓)</div>
           </button>
 
-          <button type="button" class="tile-btn" onclick="openReportSubPanel('rep-panel-expenses', 'كشف المصاريف التشغيلية')">
-            <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <rect x="6" y="13" width="32" height="22" rx="4" fill="#0f766e" fill-opacity="0.16" stroke="#115e59" stroke-width="2.8"/>
-      <circle cx="22" cy="24" r="5.5" stroke="#115e59" stroke-width="2.5"/>
-      <circle cx="37" cy="14" r="7.5" fill="#f2faf7" stroke="#b91c1c" stroke-width="2.5"/>
-      <path d="M34 14H40" stroke="#b91c1c" stroke-width="2.6" stroke-linecap="round"/>
-    </svg></div>
-            <div class="tile-title">كشف المصاريف</div>
-            <div class="tile-sub">تفصيل المصاريف التشغيلية والاهتلاك</div>
-          </button>
-
           <button type="button" class="tile-btn" onclick="openReportSubPanel('rep-panel-account-stmt', 'كشف حركة حساب (الأستاذ)')">
             <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <rect x="8" y="6" width="26" height="36" rx="4" fill="#0f766e" fill-opacity="0.16" stroke="#0f766e" stroke-width="2.8"/>
@@ -2792,24 +2789,16 @@
             <div class="tile-sub">دفتر الأستاذ لأي حساب أو مجموعة</div>
           </button>
 
-          <button type="button" class="tile-btn" onclick="openReportSubPanel('rep-panel-adjusting', 'التسويات والافتتاحي والإقفال')">
+          <button type="button" class="tile-btn" onclick="openReportSubPanel('rep-panel-summary', 'الأرباح والحركة')">
             <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <rect x="8" y="7" width="32" height="34" rx="4" fill="#0f766e" fill-opacity="0.14" stroke="#0f766e" stroke-width="2.8"/>
-      <path d="M15 16H33M15 24H27M15 32H22" stroke="#115e59" stroke-width="2.6" stroke-linecap="round"/>
-      <path d="M29 33L37 25L40 28L32 36H29V33Z" fill="#15803d" fill-opacity="0.25" stroke="#15803d" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M8 40H40" stroke="#115e59" stroke-width="3" stroke-linecap="round"/>
+      <rect x="11" y="25" width="6" height="15" rx="2" fill="#0f766e" fill-opacity="0.45"/>
+      <rect x="21" y="18" width="6" height="22" rx="2" fill="#0f766e" fill-opacity="0.72"/>
+      <rect x="31" y="11" width="6" height="29" rx="2" fill="#15803d"/>
+      <path d="M12 20L23 13L34 8M29 8H34V13" stroke="#15803d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
     </svg></div>
-            <div class="tile-title">التسويات والإقفال</div>
-            <div class="tile-sub">مستحقات • افتتاحي • إهلاك • إقفال سنة</div>
-          </button>
-
-          <button type="button" class="tile-btn" onclick="openReportSubPanel('rep-panel-journal', 'دفتر اليومية العام (القيود)')">
-            <div class="tile-icon"><svg class="svg-ico" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <rect x="9" y="6" width="30" height="36" rx="4" fill="#0f766e" fill-opacity="0.15" stroke="#115e59" stroke-width="2.8"/>
-      <path d="M16 6V42" stroke="#0f766e" stroke-width="2.6"/>
-      <path d="M21 15H33M21 23H33M21 31H29" stroke="#15803d" stroke-width="2.5" stroke-linecap="round"/>
-    </svg></div>
-            <div class="tile-title">دفتر اليومية</div>
-            <div class="tile-sub">مراجعة وتدقيق كافة القيود المزدوجة</div>
+            <div class="tile-title">الأرباح والحركة</div>
+            <div class="tile-sub">المبيعات • المشتريات • الأرباح • Excel</div>
           </button>
         </div>
 
@@ -3095,36 +3084,6 @@
                   </div>
                   <div class="bs-side-body" id="bs-liab-body"></div>
                 </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Panel 4: Operating Expenses Statement -->
-          <div id="rep-panel-expenses" class="rep-sub-panel admin-only hidden">
-            <div class="card">
-              <div class="card-title">
-                <span>💸 كشف المصاريف التشغيلية والاهتلاك</span>
-                <div class="flex items-center gap-1 flex-wrap">
-                  <span class="font-bold text-sm num" id="exp-stmt-total">الإجمالي: $0.00</span>
-                  <button type="button" class="btn-secondary btn-sm" onclick="exportAdminReportPdf('expenses')">📄 تصدير PDF</button>
-                  <button type="button" class="btn-excel btn-sm" onclick="exportTableExcel('expenses_stmt')">📥 تصدير Excel</button>
-                </div>
-              </div>
-              <div class="table-wrap">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>التاريخ</th>
-                      <th>المرجع</th>
-                      <th>الفرع</th>
-                      <th>الحساب</th>
-                      <th>البيان</th>
-                      <th>الأصلي</th>
-                      <th>المبلغ ($ USD)</th>
-                    </tr>
-                  </thead>
-                  <tbody id="expenses-stmt-body"></tbody>
-                </table>
               </div>
             </div>
           </div>
@@ -3996,7 +3955,7 @@
       if (panelId === 'rep-panel-accounts') { renderAccountsTreeTable(); }
       else if (panelId === 'rep-panel-summary') { fetchDashboardSummary(); }
       else if (panelId === 'rep-panel-trial') { fetchTrialBalance(); }
-      else if (panelId === 'rep-panel-income' || panelId === 'rep-panel-expenses') { fetchIncomeStatement(); }
+      else if (panelId === 'rep-panel-income') { fetchIncomeStatement(); }
       else if (panelId === 'rep-panel-balance') { fetchBalanceSheet(); }
       else if (panelId === 'rep-panel-account-stmt') { filterRepAccounts(false); fetchAccountStatement(); }
       else if (panelId === 'rep-panel-adjusting') { onAdjustingTypeChange(); onOpeningKindChange(); }
@@ -4022,7 +3981,7 @@
       if (userProfile?.role !== 'admin') { fetchDashboardSummary(); return; }
       if (activeAdminReportPanel === 'rep-panel-summary') fetchDashboardSummary();
       else if (activeAdminReportPanel === 'rep-panel-trial') fetchTrialBalance();
-      else if (activeAdminReportPanel === 'rep-panel-income' || activeAdminReportPanel === 'rep-panel-expenses') fetchIncomeStatement();
+      else if (activeAdminReportPanel === 'rep-panel-income') fetchIncomeStatement();
       else if (activeAdminReportPanel === 'rep-panel-balance') fetchBalanceSheet();
       else if (activeAdminReportPanel === 'rep-panel-account-stmt') fetchAccountStatement();
       else if (activeAdminReportPanel === 'rep-panel-journal') fetchJournalEntries();
@@ -6128,7 +6087,7 @@
         else if (row.style === 'plus') amtColor = '#15803d';
 
         if (row.expandable && expBreak.length) {
-          const subs = expBreak.map(g => `<div class="fin-exp-subrow"><div><span class="num text-xs text-muted">[${g.code}]</span> <strong>${g.name}</strong> <span class="text-xs text-muted">(${g.count})</span></div><div class="num font-bold" style="color:#b91c1c;">${fVal(g.amount_usd)}</div></div>`).join('');
+          const subs = expBreak.map(g => `<div class="fin-exp-subrow" style="cursor:pointer;" title="اضغط لعرض كشف حركة الحساب" onclick="openAccountStatementPanel(${g.account_id})"><div><span class="num text-xs text-muted">[${g.code}]</span> <strong style="color:var(--primary-dark);">${g.name}</strong> <span class="text-xs text-muted">(${g.count})</span></div><div class="num font-bold" style="color:#b91c1c;">${fVal(g.amount_usd)}</div></div>`).join('');
           return `
             <div class="${rowCls} fin-row-clickable" onclick="toggleIncomeExpensesBreakdown()">
               <div class="fin-row-left"><span class="fin-sign ${signCls}">${row.sign}</span><div class="fin-row-title">${row.label} <span class="fin-exp-toggle-pill" id="inc-exp-pill">▾ تفاصيل (${expBreak.length})</span></div></div>
@@ -6142,19 +6101,6 @@
             <div class="fin-row-right"><span class="fin-row-amt num" style="color:${amtColor};">${fVal(row.usd)}</span><span class="fin-row-pct">${pct(row.usd)}</span></div>
           </div>`;
       }).join('');
-
-      // Expenses statement table
-      document.getElementById('exp-stmt-total').textContent = `الإجمالي: $${fmt(d.total_op_exp_usd, 2)} (${fmtMoney(d.total_op_exp_usd, 'SYP', r)})`;
-      document.getElementById('expenses-stmt-body').innerHTML = (d.expense_lines || []).map(el => `
-        <tr>
-          <td class="text-xs num">${el.date}</td>
-          <td class="num font-bold">${el.doc_no}</td>
-          <td>${el.branch_name}</td>
-          <td class="font-bold">[${el.account_code}] ${el.account_name}</td>
-          <td class="text-xs">${el.memo}</td>
-          <td class="num text-xs">${fmt(el.amount_original, el.currency === 'SYP' ? 0 : 2)} ${el.currency}</td>
-          <td class="num font-bold" style="color:#b91c1c;">$${fmt(el.amount_usd, 2)}</td>
-        </tr>`).join('') || `<tr><td colspan="7" class="text-muted" style="text-align:center;">لا توجد مصاريف في هذه الفترة</td></tr>`;
 
       lastFinancialReportSnapshot = { ...(lastFinancialReportSnapshot || {}), income: d, incomeRows: rows, incCurr: curr };
     }
@@ -6597,15 +6543,6 @@
           customBodyHtml: `<div class="pdf-t-grid">${buildCol(s.bsAssetsSections, 'الموجودات (الأصول)', 'إجمالي الأصول')}${buildCol(s.bsLiabSections, 'الالتزامات وحقوق الملكية', 'إجمالي الالتزامات والملكية', 'liab')}</div>`,
           footerNote: 'قائمة المركز المالي الحقيقية (بصيغة حرف T) — ' + getCompanyName()
         });
-      } else if (kind === 'expenses' && cachedIncomeStmt) {
-        const d = cachedIncomeStmt;
-        openStyledPrintPdf({
-          reportTitle: 'كشف المصاريف التشغيلية',
-          metaItems: [{ label: 'النطاق', value: d.scopeLabel }, { label: 'الفترة', value: d.periodLabel }],
-          summaryBoxes: [{ label: 'إجمالي المصاريف ($)', value: `$${fmt(d.total_op_exp_usd, 2)}`, num: true, accent: true }],
-          headers: ['#', 'التاريخ', 'المرجع', 'الفرع', 'الحساب', 'البيان', 'المبلغ ($)'],
-          rowsHtml: (d.expense_lines || []).map((e, i) => `<tr><td class="center num">${i + 1}</td><td class="num">${e.date}</td><td>${escapeHtmlText(e.doc_no)}</td><td>${escapeHtmlText(e.branch_name)}</td><td class="bold">${escapeHtmlText(e.account_name)}</td><td>${escapeHtmlText(e.memo)}</td><td class="num bold">$${fmt(e.amount_usd, 2)}</td></tr>`).join('')
-        });
       }
     }
 
@@ -6651,8 +6588,6 @@
           ...s.bsLiabSections.flatMap(sec => sec.rows.map(r => ({ 'الجانب': 'الالتزامات والملكية', 'القسم': sec.title, 'البند': r.label, 'القيمة ($)': r.value })))
         ];
         downloadSheet(rows, 'الميزانية', 'الميزانية_العمومية');
-      } else if (kind === 'expenses_stmt' && cachedIncomeStmt) {
-        downloadSheet((cachedIncomeStmt.expense_lines || []).map(e => ({ 'التاريخ': e.date, 'المرجع': e.doc_no, 'الفرع': e.branch_name, 'الحساب': e.account_name, 'البيان': e.memo, 'المبلغ ($)': e.amount_usd })), 'المصاريف', 'كشف_المصاريف');
       } else if (kind === 'account_stmt' && cachedAccountStmt) {
         downloadSheet((cachedAccountStmt.rows || []).map(r => ({ 'التاريخ': r.entry_date, 'المرجع': r.doc_no, 'الفرع': r.branch_name, 'الحساب': r.account_name, 'البيان': r.memo, 'مدين ($)': r.debit_usd, 'دائن ($)': r.credit_usd, 'الرصيد ($)': r.balance_usd })), 'دفتر_الأستاذ', `أستاذ_${cachedAccountStmt.code}`);
       } else if (kind === 'journal') {
